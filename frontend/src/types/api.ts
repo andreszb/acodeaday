@@ -24,11 +24,6 @@ export type ProgressResponse = components['schemas']['ProgressResponse']
 export type ProblemWithProgressSchema = components['schemas']['ProblemWithProgressSchema']
 export type UserProgressBasicSchema = components['schemas']['UserProgressBasicSchema']
 
-// Mastered types
-export type MasteredProblemsResponse = components['schemas']['MasteredProblemsResponse']
-export type MasteredProblemSchema = components['schemas']['MasteredProblemSchema']
-export type ShowAgainResponse = components['schemas']['ShowAgainResponse']
-
 // Pattern types - manually defined until backend regenerates OpenAPI schema
 export interface PatternGroupSchema {
   pattern: string
@@ -56,7 +51,6 @@ export type RatingResponse = components['schemas']['RatingResponse']
 
 // Submission types
 export type SubmissionSchema = components['schemas']['SubmissionSchema']
-export type SubmissionBasicSchema = components['schemas']['SubmissionBasicSchema']
 
 // Code management types
 export type SaveCodeRequest = components['schemas']['SaveCodeRequest']
@@ -96,4 +90,4 @@ export interface FunctionSignature {
 }
 
 // Rating enum (backend uses string, but we want type safety)
-export type Rating = 'again' | 'hard' | 'good' | 'mastered'
+export type Rating = 'again' | 'hard' | 'good' | 'easy'

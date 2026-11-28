@@ -18,7 +18,6 @@ export function useRateSubmission() {
       // Invalidate queries to refresh progress data
       queryClient.invalidateQueries({ queryKey: ['today'] })
       queryClient.invalidateQueries({ queryKey: ['progress'] })
-      queryClient.invalidateQueries({ queryKey: ['mastered'] })
     },
   })
 }

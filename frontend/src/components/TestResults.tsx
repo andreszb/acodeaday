@@ -112,9 +112,9 @@ export function TestResults({
                 Times Solved: <span className="text-cyan-400 font-semibold">{results.times_solved}</span>
               </span>
               {results.is_mastered && (
-                <span className="text-green-400 font-semibold text-sm">✓ Mastered!</span>
+                <span className="text-green-400 font-semibold text-sm">✓ Mastered</span>
               )}
-              {results.next_review_date && !results.is_mastered && (
+              {results.next_review_date && (
                 <span className="text-sm text-gray-400">
                   Next Review: {new Date(results.next_review_date).toLocaleDateString()}
                 </span>

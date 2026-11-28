@@ -430,7 +430,9 @@ async def rate_submission(
     - "again": Reset to 1 day, decrease ease factor
     - "hard": Slow interval growth, decrease ease slightly
     - "good": Normal interval growth using ease factor
-    - "mastered": Immediately mark as mastered, exit rotation
+    - "easy": Fast growth (interval x ease x 1.3), increase ease
+
+    Intervals are capped at 180 days; problems never leave rotation.
 
     This implements the Anki SM-2 spaced repetition algorithm.
     """

@@ -30,16 +30,15 @@ The app implements the Anki SM-2 spaced repetition algorithm:
 - **Again**: Reset to 1-day interval, decrease ease factor by 0.2
 - **Hard**: Slower growth (interval × 1.2), decrease ease by 0.15
 - **Good**: Normal growth (interval × ease factor)
-- **Mastered**: Immediately exit rotation
+- **Easy**: Fast growth (interval × ease × 1.3), increase ease by 0.15
 
 **Algorithm Constants**:
 - Default ease factor: 2.5
 - Minimum ease factor: 1.3
-- Auto-mastery threshold: 30 days (when interval reaches 30+ days)
+- Maximum interval: 180 days (every problem returns at least twice a year)
+- "Mastered" is a label only: interval_days >= 30 (derived, not stored). Problems never leave rotation.
 
-**First Review**: Fixed intervals (hard=1 day, good=3 days)
-
-**"Show Again"**: User can manually re-add mastered problems to rotation (resets ease to 2.5)
+**First Review**: Fixed intervals (hard=1 day, good=3 days, easy=4 days)
 
 ### Daily Session Logic
 
@@ -47,6 +46,8 @@ Each day presents up to 3 problems in priority order:
 1. **Review #1**: Oldest overdue problem (if any)
 2. **Review #2**: Second oldest overdue problem (if any)
 3. **New Problem**: Next unsolved problem in sequence
+
+**Backlog**: when more than 2 reviews are overdue, slot 3 becomes the third-oldest review and `/api/today` returns `backlogged: true`. The new problem is still returned and shown as a "start new anyway" link.
 
 ### Database Schema
 
@@ -66,7 +67,7 @@ Seven core tables (see `backend/app/db/tables.py` for complete SQLAlchemy model 
    - `sequence` determines execution order
 
 4. **user_progress**: Spaced repetition tracking (Anki SM-2)
-   - `times_solved`, `next_review_date`, `is_mastered`, `show_again`
+   - `times_solved`, `next_review_date`
    - `ease_factor` (default 2.5), `interval_days`, `review_count`
 
 5. **submissions**: Code submission history
@@ -109,7 +110,6 @@ See spec.md:167-211 for complete example.
 - `/` - Dashboard showing today's review + new problems
 - `/problem/:slug` - Split-pane: description left, Monaco editor right
 - `/progress` - Problem-solving progress overview
-- `/mastered` - List of mastered problems with "Show Again" option
 
 ## API Endpoints
 
@@ -120,7 +120,7 @@ See spec.md:167-211 for complete example.
 **Code Execution** (prefix: `/api`):
 - `POST /api/run` - Execute code against first 3 test cases (no auth required)
 - `POST /api/submit` - Submit code (all tests, creates submission record)
-- `POST /api/rate-submission` - Rate submission difficulty (again/hard/good/mastered)
+- `POST /api/rate-submission` - Rate submission difficulty (again/hard/good/easy)
 
 **Code Persistence** (prefix: `/api/code`):
 - `POST /api/code/save` - Save user's current code (auto-save)
@@ -130,8 +130,6 @@ See spec.md:167-211 for complete example.
 **Progress** (prefix: `/api`):
 - `GET /api/today` - Today's session (2 reviews + 1 new problem)
 - `GET /api/progress` - Overall progress on all problems
-- `GET /api/mastered` - List all mastered problems
-- `POST /api/mastered/{problem_id}/show-again` - Re-add to review rotation
 
 **Submissions** (prefix: `/api/submissions`):
 - `GET /api/submissions/{problem_id}` - Get submission history for a problem
@@ -180,12 +178,12 @@ Current implementation:
 4. Parse JSON results to determine pass/fail
 5. Update `user_progress` table based on outcome
 
-**Daily Session Query**: Must check `next_review_date <= today` and `is_mastered = false` to find due reviews, then fetch next unsolved by `sequence_number`.
+**Daily Session Query**: Must check `next_review_date <= today` to find due reviews (fetch 3 to detect backlog), then fetch next unsolved by `sequence_number`.
 
-**Mastery Logic** (Anki SM-2): On successful submission:
-- User is prompted to rate difficulty (again/hard/good/mastered)
+**Rating Logic** (Anki SM-2): On successful submission:
+- User is prompted to rate difficulty (again/hard/good/easy)
 - Rating determines next interval using SM-2 algorithm
-- Auto-mastery when interval reaches 30+ days
+- Intervals capped at 180 days; nothing leaves rotation
 - See `backend/app/services/progress.py` for implementation
 
 ## Code Style Rules
@@ -222,11 +220,10 @@ See TASKS.md section "Judge0 Code Wrapper Generator" for complete implementation
 
 ### Spaced Repetition Logic (Anki SM-2)
 See `backend/app/services/progress.py` for complete implementation:
-- Rating system: again/hard/good/mastered
-- First review: hard=1 day, good=3 days
-- Subsequent reviews: interval grows based on rating and ease factor
-- Auto-mastery at 30+ day interval
-- "Show Again" resets ease factor to 2.5
+- Rating system: again/hard/good/easy
+- First review: hard=1 day, good=3 days, easy=4 days
+- Subsequent reviews: interval grows based on rating and ease factor, capped at 180 days
+- "Mastered" = interval >= 30 days (label only; problem stays in rotation)
 
 ## Project Documentation
 

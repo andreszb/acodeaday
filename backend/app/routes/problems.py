@@ -65,12 +65,11 @@ async def get_problem(
     )
     progress = progress_result.scalar_one_or_none()
 
-    # Problem is "due" if user has progress AND not mastered AND next_review_date <= today
+    # Problem is "due" if user has progress AND next_review_date <= today
     today = datetime.now(UTC).date()
     is_due_for_review = False
-    if progress and not progress.is_mastered:
-        if progress.next_review_date and progress.next_review_date <= today:
-            is_due_for_review = True
+    if progress and progress.next_review_date and progress.next_review_date <= today:
+        is_due_for_review = True
 
     # Query user's saved code for this problem (always return it, frontend decides display)
     user_code_result = await db.execute(

@@ -49,11 +49,12 @@ Success criteria: Users can solve problems daily, get spaced repetition reviews 
 - **Errors**: Surface all Judge0 errors (timeout, syntax, runtime)
 
 ### 6. Spaced Repetition (Anki SM-2)
-- **Ratings**: again, hard, good, mastered
+- **Ratings**: again, hard, good, easy
 - **Ease factor**: Default 2.5, min 1.3
-- **First review**: hard=1 day, good=3 days
-- **Subsequent**: interval × ease factor (grows based on rating)
-- **Auto-mastery**: When interval reaches 30+ days
+- **First review**: hard=1 day, good=3 days, easy=4 days
+- **Subsequent**: interval × ease factor (easy adds ×1.3), capped at 180 days
+- **No exit from rotation** (decided 2026-11-28): "mastered" is a derived label for interval >= 30 days. `is_mastered`/`show_again` columns, `/mastered` page and Show Again endpoint removed.
+- **Backlog**: >2 overdue reviews → 3rd slot is a review, new problem offered as opt-in link (`backlogged` flag on /api/today)
 
 ### 7. AI Chat Assistant
 - Per-problem chat sessions (Socratic or Direct mode)
@@ -79,7 +80,7 @@ Success criteria: Users can solve problems daily, get spaced repetition reviews 
   - Problems: GET /api/problems/, GET /api/problems/{slug}
   - Execution: POST /api/run, POST /api/submit, POST /api/rate-submission
   - Code: POST /api/code/save, POST /api/code/reset, POST /api/code/load-submission
-  - Progress: GET /api/today, GET /api/progress, GET /api/mastered
+  - Progress: GET /api/today, GET /api/progress, GET /api/patterns
   - Submissions: GET /api/submissions/{problem_id}
   - Chat: Full AI chat session/message endpoints
 - Anki SM-2 spaced repetition in services/progress.py
@@ -90,7 +91,7 @@ Success criteria: Users can solve problems daily, get spaced repetition reviews 
 - TanStack (React 19) with file-based routing
 - Monaco Editor with auto-save
 - Split-pane layout with resizable panels
-- All routes: /, /login, /problem/:slug, /progress, /mastered
+- All routes: /, /login, /problem/:slug, /progress
 - Supabase Auth integration
 - AI Chat panel
 - Rating modal for spaced repetition
@@ -100,8 +101,9 @@ Success criteria: Users can solve problems daily, get spaced repetition reviews 
 - Test database isolation
 
 ### Now
-- **MVP COMPLETE** - all phases implemented
-- Documentation audit and consistency fixes
+- Removed permanent mastery (2026-11-28): migration c3e1a9f04d27 drops is_mastered/show_again; all 91 backend tests pass
+- GET /api/problems/{slug} requires auth by design (per-user saved code + due status); tests send auth_headers
+- conftest.py stubs Supabase roles + `auth.uid()` before migrations, so `docker compose --profile test up -d postgres-test` then `uv run pytest` works from a fresh container
 
 ### Next
 - Phase 5.2-5.5: Frontend tests, error handling polish

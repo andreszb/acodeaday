@@ -29,9 +29,11 @@ async def test_get_problems(client: AsyncClient, sample_problem: Problem):
 
 
 @pytest.mark.asyncio
-async def test_get_problem_by_slug(client: AsyncClient, sample_problem: Problem):
+async def test_get_problem_by_slug(
+    client: AsyncClient, auth_headers: dict, sample_problem: Problem
+):
     """Test getting problem details by slug."""
-    response = await client.get("/api/problems/two-sum")
+    response = await client.get("/api/problems/two-sum", headers=auth_headers)
     assert response.status_code == 200
 
     data = response.json()
@@ -48,8 +50,15 @@ async def test_get_problem_by_slug(client: AsyncClient, sample_problem: Problem)
 
 
 @pytest.mark.asyncio
-async def test_get_problem_not_found(client: AsyncClient):
+async def test_get_problem_not_found(client: AsyncClient, auth_headers: dict):
     """Test getting non-existent problem."""
-    response = await client.get("/api/problems/nonexistent-problem")
+    response = await client.get("/api/problems/nonexistent-problem", headers=auth_headers)
     assert response.status_code == 404
     assert "not found" in response.json()["detail"].lower()
+
+
+@pytest.mark.asyncio
+async def test_get_problem_requires_auth(client: AsyncClient, sample_problem: Problem):
+    """Problem detail includes per-user saved code and due status, so it needs a user."""
+    response = await client.get("/api/problems/two-sum")
+    assert response.status_code == 401

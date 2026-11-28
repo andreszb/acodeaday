@@ -101,10 +101,11 @@ async def test_submit_code_success(
     assert data["summary"]["passed"] == 2
     assert data["submission_id"] is not None
 
-    # Check progress update
-    assert data["times_solved"] == 1
+    # First solve: progress row created, interval set only once the user rates it
+    assert data["needs_rating"] is True
+    assert data["times_solved"] == 0
     assert data["is_mastered"] is False
-    assert data["next_review_date"] is not None
+    assert data["next_review_date"] is None
 
 
 @pytest.mark.asyncio

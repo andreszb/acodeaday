@@ -133,7 +133,9 @@ export interface paths {
          *     - "again": Reset to 1 day, decrease ease factor
          *     - "hard": Slow interval growth, decrease ease slightly
          *     - "good": Normal interval growth using ease factor
-         *     - "mastered": Immediately mark as mastered, exit rotation
+         *     - "easy": Fast growth (interval x ease x 1.3), increase ease
+         *
+         *     Intervals are capped at 180 days; problems never leave rotation.
          *
          *     This implements the Anki SM-2 spaced repetition algorithm.
          */
@@ -153,9 +155,9 @@ export interface paths {
         };
         /**
          * Get Today
-         * @description Get today's session: up to 2 review problems + 1 new problem.
+         * @description Get today's session: 2 reviews + 1 new problem, or 3 reviews when behind.
          *
-         *     Returns problems due for review plus the next unsolved problem.
+         *     When backlogged, new_problem is still returned so the UI can offer it as opt-in.
          */
         get: operations["get_today_api_today_get"];
         put?: never;
@@ -182,50 +184,6 @@ export interface paths {
         get: operations["get_progress_api_progress_get"];
         put?: never;
         post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/mastered": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Get Mastered
-         * @description Get list of all mastered problems.
-         *
-         *     Returns problems with mastery info and last submission, sorted by most recently solved.
-         */
-        get: operations["get_mastered_api_mastered_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/mastered/{problem_id}/show-again": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Show Again
-         * @description Re-add a mastered problem to review rotation.
-         *
-         *     Sets the problem to be reviewed again starting today.
-         */
-        post: operations["show_again_api_mastered__problem_id__show_again_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -742,23 +700,6 @@ export interface components {
             language: string;
         };
         /**
-         * MasteredProblemSchema
-         * @description Schema for mastered problems list (nested structure for frontend).
-         */
-        MasteredProblemSchema: {
-            problem: components["schemas"]["ProblemBasicSchema"];
-            user_progress: components["schemas"]["UserProgressBasicSchema"];
-            last_submission: components["schemas"]["SubmissionBasicSchema"] | null;
-        };
-        /**
-         * MasteredProblemsResponse
-         * @description Response wrapper for mastered problems list.
-         */
-        MasteredProblemsResponse: {
-            /** Mastered Problems */
-            mastered_problems: components["schemas"]["MasteredProblemSchema"][];
-        };
-        /**
          * MessageRole
          * @description Chat message roles.
          * @enum {string}
@@ -811,7 +752,7 @@ export interface components {
             solved_count: number;
             /**
              * Mastered Count
-             * @description Problems mastered in this pattern
+             * @description Problems in this pattern with a 30+ day interval
              */
             mastered_count: number;
         };
@@ -1019,7 +960,7 @@ export interface components {
             completed_problems: number;
             /**
              * Mastered Problems
-             * @description Problems mastered (solved 2x)
+             * @description Problems with a review interval of 30+ days
              */
             mastered_problems: number;
         };
@@ -1062,7 +1003,7 @@ export interface components {
             problem_slug: string;
             /**
              * Rating
-             * @description Difficulty rating: again, hard, good, or mastered
+             * @description Difficulty rating: again, hard, good, or easy
              */
             rating: string;
         };
@@ -1093,7 +1034,7 @@ export interface components {
             next_review_date?: string | null;
             /**
              * Is Mastered
-             * @description Whether problem is now mastered
+             * @description Whether the new interval is 30+ days (label only; stays in rotation)
              */
             is_mastered: boolean;
             /**
@@ -1245,48 +1186,6 @@ export interface components {
             } | null;
         };
         /**
-         * ShowAgainResponse
-         * @description Response from marking a problem to show again.
-         */
-        ShowAgainResponse: {
-            /**
-             * Success
-             * @description Whether the operation succeeded
-             */
-            success: boolean;
-            /**
-             * Message
-             * @description Status message
-             */
-            message: string;
-        };
-        /**
-         * SubmissionBasicSchema
-         * @description Basic submission info for mastered problems.
-         */
-        SubmissionBasicSchema: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Code */
-            code: string;
-            /** Language */
-            language: string;
-            /** Passed */
-            passed: boolean;
-            /** Runtime Ms */
-            runtime_ms: number | null;
-            /** Memory Kb */
-            memory_kb: number | null;
-            /**
-             * Submitted At
-             * Format: date-time
-             */
-            submitted_at: string;
-        };
-        /**
          * SubmissionSchema
          * @description Schema for submission history.
          */
@@ -1426,7 +1325,7 @@ export interface components {
             times_solved?: number | null;
             /**
              * Is Mastered
-             * @description Whether problem is mastered
+             * @description Whether the interval is 30+ days (label only)
              */
             is_mastered?: boolean | null;
             /**
@@ -1498,19 +1397,25 @@ export interface components {
          * TodaySessionResponse
          * @description Daily session response with up to 3 problems.
          *
-         *     Includes 2 review problems (if due) + 1 new problem.
+         *     Normally 2 reviews + 1 new problem; 3 reviews when backlogged.
          */
         TodaySessionResponse: {
             /**
              * Review Problems
-             * @description Problems due for review (max 2)
+             * @description Problems due for review, oldest first (max 3 when backlogged)
              */
             review_problems: components["schemas"]["ProblemProgressSchema"][];
             /** @description Next unsolved problem */
             new_problem?: components["schemas"]["ProblemProgressSchema"] | null;
             /**
+             * Backlogged
+             * @description More reviews are overdue than the daily cap; the new-problem slot went to a review
+             * @default false
+             */
+            backlogged: boolean;
+            /**
              * Total Mastered
-             * @description Total mastered problems
+             * @description Problems with a review interval of 30+ days
              */
             total_mastered: number;
             /**
@@ -1545,8 +1450,6 @@ export interface components {
             next_review_date: string | null;
             /** Is Mastered */
             is_mastered: boolean;
-            /** Show Again */
-            show_again: boolean;
         };
         /** ValidationError */
         ValidationError: {
@@ -1556,6 +1459,10 @@ export interface components {
             msg: string;
             /** Error Type */
             type: string;
+            /** Input */
+            input?: unknown;
+            /** Context */
+            ctx?: Record<string, never>;
         };
     };
     responses: never;
@@ -1772,57 +1679,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProgressResponse"];
-                };
-            };
-        };
-    };
-    get_mastered_api_mastered_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["MasteredProblemsResponse"];
-                };
-            };
-        };
-    };
-    show_again_api_mastered__problem_id__show_again_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                problem_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ShowAgainResponse"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

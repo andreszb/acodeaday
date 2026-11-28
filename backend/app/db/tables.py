@@ -8,6 +8,9 @@ from sqlalchemy import Boolean, Date, Enum, Float, ForeignKey, Index, Integer, S
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB, UUID
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
+# A problem whose review interval has reached this many days is labelled "mastered".
+MASTERY_THRESHOLD_DAYS = 30
+
 
 class Base(DeclarativeBase):
     """Base class for all models."""
@@ -192,8 +195,6 @@ class UserProgress(Base):
     times_solved: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     last_solved_at: Mapped[datetime | None] = mapped_column(nullable=True)
     next_review_date: Mapped[date | None] = mapped_column(Date, nullable=True)
-    is_mastered: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
-    show_again: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
 
     # Anki SM-2 algorithm fields
     ease_factor: Mapped[float] = mapped_column(Float, default=2.5, nullable=False)
@@ -204,6 +205,11 @@ class UserProgress(Base):
 
     # Relationship
     problem: Mapped["Problem"] = relationship(back_populates="user_progress")
+
+    @property
+    def is_mastered(self) -> bool:
+        """Label only: the problem stays in rotation, reviewed at long intervals."""
+        return self.interval_days >= MASTERY_THRESHOLD_DAYS
 
     __table_args__ = (
         Index("ix_user_progress_user_id", "user_id"),

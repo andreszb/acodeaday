@@ -2,6 +2,7 @@
 
 import asyncio
 import os
+import subprocess
 import uuid
 from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
@@ -48,10 +49,51 @@ def event_loop() -> Generator:
     loop.close()
 
 
+# Migrations target Supabase: RLS policies grant to its roles and call auth.uid().
+# A plain Postgres test container has neither, so stub them. Every statement is a
+# no-op where the object already exists, so a real Supabase DB is left untouched.
+SUPABASE_STUBS = [
+    """
+    DO $$
+    DECLARE r text;
+    BEGIN
+        FOREACH r IN ARRAY ARRAY['anon', 'authenticated', 'service_role'] LOOP
+            IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = r) THEN
+                EXECUTE format('CREATE ROLE %I NOLOGIN', r);
+            END IF;
+        END LOOP;
+    END $$
+    """,
+    "CREATE SCHEMA IF NOT EXISTS auth",
+    """
+    DO $$
+    BEGIN
+        IF NOT EXISTS (
+            SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+            WHERE n.nspname = 'auth' AND p.proname = 'uid'
+        ) THEN
+            CREATE FUNCTION auth.uid() RETURNS uuid
+                LANGUAGE sql STABLE AS 'SELECT NULL::uuid';
+        END IF;
+    END $$
+    """,
+]
+
+
+async def _create_supabase_stubs() -> None:
+    engine = create_async_engine(TEST_DATABASE_URL)
+    try:
+        async with engine.begin() as conn:
+            for statement in SUPABASE_STUBS:
+                await conn.execute(text(statement))
+    finally:
+        await engine.dispose()
+
+
 @pytest.fixture(scope="session")
 def setup_database():
-    """Run migrations once before all tests."""
-    import subprocess
+    """Stub Supabase objects, then run migrations once before all tests."""
+    asyncio.run(_create_supabase_stubs())
 
     # Run alembic with DATABASE_URL env var set to test database
     # This ensures env.py (which reads from settings) uses the test URL
@@ -245,7 +287,7 @@ async def problems_with_progress(
         slug="problem-1",
         description="Test problem 1",
         difficulty=Difficulty.EASY,
-        pattern="array",
+        pattern=["array"],
         sequence_number=1,
         constraints=["constraint 1"],
         examples={"examples": []},
@@ -261,18 +303,18 @@ async def problems_with_progress(
         times_solved=1,
         last_solved_at=datetime.now(UTC).replace(tzinfo=None) - timedelta(days=10),
         next_review_date=date.today() - timedelta(days=1),  # Overdue
-        is_mastered=False,
+        interval_days=3,
     )
     test_db.add(progress1)
 
-    # Problem 2: Already mastered
+    # Problem 2: Mastered label (30+ day interval), not due yet
     p2 = Problem(
         id=uuid.uuid4(),
         title="Problem 2",
         slug="problem-2",
         description="Test problem 2",
         difficulty=Difficulty.MEDIUM,
-        pattern="hash-map",
+        pattern=["hash-map"],
         sequence_number=2,
         constraints=["constraint 2"],
         examples={"examples": []},
@@ -286,8 +328,8 @@ async def problems_with_progress(
         problem_id=p2.id,
         times_solved=2,
         last_solved_at=datetime.now(UTC).replace(tzinfo=None),
-        next_review_date=None,
-        is_mastered=True,
+        next_review_date=date.today() + timedelta(days=42),
+        interval_days=42,
     )
     test_db.add(progress2)
 
@@ -298,7 +340,7 @@ async def problems_with_progress(
         slug="problem-3",
         description="Test problem 3",
         difficulty=Difficulty.HARD,
-        pattern="tree",
+        pattern=["tree"],
         sequence_number=3,
         constraints=["constraint 3"],
         examples={"examples": []},

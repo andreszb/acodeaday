@@ -5,72 +5,66 @@ from datetime import UTC, date, datetime, timedelta
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import selectinload
 
 from app.config.logging import get_logger
-from app.db.tables import Problem, Submission, UserProgress
+from app.db.tables import Problem, UserProgress
 
 logger = get_logger(__name__)
-
-# Spaced repetition constants (legacy)
-REVIEW_INTERVAL_DAYS = 7
 
 # Anki SM-2 algorithm constants
 DEFAULT_EASE_FACTOR = 2.5
 MIN_EASE_FACTOR = 1.3
-MASTERY_THRESHOLD_DAYS = 30  # Auto-master when interval reaches this
+EASY_BONUS = 1.3
+MAX_INTERVAL_DAYS = 180  # Every problem comes back at least twice a year
+
+# Daily session: reviews shown normally; one more replaces the new problem when behind
+REVIEWS_PER_DAY = 2
 
 # Valid ratings
-VALID_RATINGS = {"again", "hard", "good", "mastered"}
+VALID_RATINGS = {"again", "hard", "good", "easy"}
+
+# Fixed intervals for the first rating (interval_days == 0)
+FIRST_INTERVALS = {"hard": 1, "good": 3, "easy": 4}
 
 
 def calculate_next_review(
     current_interval: int,
     ease_factor: float,
     rating: str,
-) -> tuple[int, float, bool]:
+) -> tuple[int, float]:
     """
-    Calculate next review interval using SM-2 algorithm.
+    Calculate next review interval using SM-2. Problems never leave rotation.
 
     Args:
         current_interval: Current interval in days (0 for first review)
         ease_factor: Current ease factor (default 2.5)
-        rating: User rating ("again", "hard", "good", "mastered")
+        rating: User rating ("again", "hard", "good", "easy")
 
     Returns:
-        Tuple of (new_interval_days, new_ease_factor, is_mastered)
+        Tuple of (new_interval_days, new_ease_factor)
     """
-    if rating == "mastered":
-        # Immediately mark as mastered, exit rotation
-        return 0, ease_factor, True
+    if rating not in VALID_RATINGS:
+        raise ValueError(f"Invalid rating: {rating}")
 
     if rating == "again":
-        # Reset to 1 day, decrease ease
-        new_ease = max(MIN_EASE_FACTOR, ease_factor - 0.2)
-        return 1, new_ease, False
+        return 1, max(MIN_EASE_FACTOR, ease_factor - 0.2)
 
     if current_interval == 0:
-        # First review - use fixed intervals
-        intervals = {"hard": 1, "good": 3}
-        return intervals[rating], ease_factor, False
-
-    if rating == "hard":
-        # Slower growth, decrease ease slightly
-        # Ensure interval always grows by at least 1 day
-        new_interval = max(current_interval + 1, int(current_interval * 1.2))
+        new_interval = FIRST_INTERVALS[rating]
+        new_ease = ease_factor
+    elif rating == "hard":
+        new_interval = int(current_interval * 1.2)
         new_ease = max(MIN_EASE_FACTOR, ease_factor - 0.15)
-        return new_interval, new_ease, False
+    elif rating == "good":
+        new_interval = int(current_interval * ease_factor)
+        new_ease = ease_factor
+    else:  # easy
+        new_interval = int(current_interval * ease_factor * EASY_BONUS)
+        new_ease = ease_factor + 0.15
 
-    if rating == "good":
-        # Normal growth using ease factor
-        # Ensure interval always grows by at least 1 day (prevents stuck at 1 with low ease)
-        new_interval = max(current_interval + 1, int(current_interval * ease_factor))
-        # Auto-master if interval reaches threshold
-        is_mastered = new_interval >= MASTERY_THRESHOLD_DAYS
-        return new_interval, ease_factor, is_mastered
-
-    # Should never reach here
-    raise ValueError(f"Invalid rating: {rating}")
+    # Always grow by at least a day (low ease would otherwise stall at 1), never past the cap
+    new_interval = max(current_interval + 1, new_interval)
+    return min(MAX_INTERVAL_DAYS, new_interval), new_ease
 
 
 def _utcnow() -> datetime:
@@ -124,8 +118,6 @@ async def update_user_progress(
             times_solved=0,  # Will be incremented when rating is applied
             last_solved_at=None,
             next_review_date=None,
-            is_mastered=False,
-            show_again=False,
             ease_factor=DEFAULT_EASE_FACTOR,
             interval_days=0,
             review_count=0,
@@ -144,22 +136,6 @@ async def update_user_progress(
             "next_review_date": None,
             "interval_days": 0,
             "ease_factor": DEFAULT_EASE_FACTOR,
-        }
-
-    # Check if already mastered (and not flagged for show_again)
-    if progress.is_mastered and not progress.show_again:
-        logger.info(
-            "already_mastered",
-            user_id=user_id,
-            problem_id=str(problem_id),
-        )
-        return {
-            "needs_rating": False,
-            "times_solved": progress.times_solved,
-            "is_mastered": True,
-            "next_review_date": None,
-            "interval_days": progress.interval_days,
-            "ease_factor": round(progress.ease_factor, 2),
         }
 
     # Check if problem is due for review
@@ -198,35 +174,35 @@ async def update_user_progress(
 
 async def get_todays_problems(
     db: AsyncSession, user_id: str
-) -> tuple[list[Problem], list[UserProgress], Problem | None]:
+) -> tuple[list[Problem], list[UserProgress], Problem | None, bool]:
     """
-    Get today's problems: up to 2 reviews + 1 new problem.
+    Get today's problems: 2 reviews + 1 new, or 3 reviews when behind.
+
+    When more than REVIEWS_PER_DAY reviews are overdue, the new-problem slot
+    goes to a third review so the backlog shrinks. The new problem is still
+    returned so the UI can offer it as an opt-in.
 
     Returns tuple of:
-    - List of review problems (up to 2)
-    - List of UserProgress for those problems
-    - New problem (or None if all problems attempted)
-
-    Returns problems in order:
-    1. Oldest overdue review (if any)
-    2. Second oldest overdue review (if any)
-    3. Next unsolved problem (by sequence_number)
+    - Review problems, oldest due first (up to REVIEWS_PER_DAY + 1)
+    - UserProgress for those problems
+    - Next unsolved problem by sequence_number (or None if all attempted)
+    - backlogged: True when the third slot was given to a review
     """
-    # 1. Get up to 2 overdue reviews
+    # Fetch one more than the normal cap to tell whether we're behind
     result = await db.execute(
         select(Problem, UserProgress)
         .join(UserProgress, Problem.id == UserProgress.problem_id)
         .where(UserProgress.user_id == user_id)
-        .where(UserProgress.is_mastered.is_(False))
         .where(UserProgress.next_review_date <= _utc_date())
         .order_by(UserProgress.next_review_date.asc())
-        .limit(2)
+        .limit(REVIEWS_PER_DAY + 1)
     )
     review_data = result.all()
     review_problems = [row[0] for row in review_data]
     review_progress = [row[1] for row in review_data]
+    backlogged = len(review_data) > REVIEWS_PER_DAY
 
-    # 2. Get next unsolved problem (by sequence_number)
+    # Next unsolved problem (by sequence_number)
     # Find lowest sequence_number not in user_progress
     result = await db.execute(
         select(Problem)
@@ -245,9 +221,10 @@ async def get_todays_problems(
         user_id=user_id,
         review_count=len(review_problems),
         has_new_problem=new_problem is not None,
+        backlogged=backlogged,
     )
 
-    return review_problems, review_progress, new_problem
+    return review_problems, review_progress, new_problem, backlogged
 
 
 async def get_user_progress_stats(db: AsyncSession, user_id: str) -> dict:
@@ -276,7 +253,6 @@ async def get_user_progress_stats(db: AsyncSession, user_id: str) -> dict:
         for progress, _ in progress_data
         if progress.next_review_date
         and progress.next_review_date <= _utc_date()
-        and not progress.is_mastered
     )
 
     # Get total problem count
@@ -340,91 +316,6 @@ async def get_all_problems_with_progress(
     return [(problem, progress_by_problem.get(problem.id)) for problem in all_problems]
 
 
-async def get_mastered_problems(
-    db: AsyncSession, user_id: str
-) -> list[tuple[Problem, UserProgress, Submission | None]]:
-    """
-    Get all mastered problems for a user with their last submission.
-
-    Returns:
-        List of (Problem, UserProgress, Submission | None) tuples
-    """
-    # Get mastered problems with progress
-    result = await db.execute(
-        select(Problem, UserProgress)
-        .join(UserProgress, Problem.id == UserProgress.problem_id)
-        .where(UserProgress.user_id == user_id)
-        .where(UserProgress.is_mastered.is_(True))
-        .order_by(UserProgress.last_solved_at.desc())
-    )
-    mastered_data = result.all()
-
-    if not mastered_data:
-        return []
-
-    # Get the last passing submission for each mastered problem
-    problem_ids = [problem.id for problem, _ in mastered_data]
-
-    # For each problem, get the most recent passing submission
-    submissions_by_problem = {}
-    for problem_id in problem_ids:
-        result = await db.execute(
-            select(Submission)
-            .where(Submission.user_id == user_id)
-            .where(Submission.problem_id == problem_id)
-            .where(Submission.passed.is_(True))
-            .order_by(Submission.submitted_at.desc())
-            .limit(1)
-        )
-        submission = result.scalar_one_or_none()
-        if submission:
-            submissions_by_problem[problem_id] = submission
-
-    # Combine into tuples
-    return [
-        (problem, progress, submissions_by_problem.get(problem.id))
-        for problem, progress in mastered_data
-    ]
-
-
-async def mark_show_again(
-    db: AsyncSession, user_id: str, problem_id: uuid.UUID
-) -> None:
-    """
-    Mark a mastered problem to show again in rotation.
-
-    Sets show_again=True, is_mastered=False, next_review_date=today.
-    """
-    result = await db.execute(
-        select(UserProgress)
-        .where(UserProgress.user_id == user_id)
-        .where(UserProgress.problem_id == problem_id)
-    )
-    progress = result.scalar_one_or_none()
-
-    if not progress:
-        raise ValueError("Progress record not found")
-
-    if not progress.is_mastered:
-        raise ValueError("Problem is not mastered")
-
-    # Re-add to rotation and reset Anki fields
-    progress.show_again = True
-    progress.is_mastered = False
-    progress.next_review_date = _utc_date()
-    progress.interval_days = 0
-    progress.ease_factor = DEFAULT_EASE_FACTOR
-
-    logger.info(
-        "marked_show_again",
-        user_id=user_id,
-        problem_id=str(problem_id),
-        next_review=str(progress.next_review_date),
-        ease_factor_reset=DEFAULT_EASE_FACTOR,
-    )
-    # Note: Caller is responsible for committing the transaction
-
-
 async def apply_rating(
     db: AsyncSession,
     user_id: str,
@@ -441,7 +332,7 @@ async def apply_rating(
         db: Database session
         user_id: User identifier
         problem_id: Problem UUID
-        rating: One of "again", "hard", "good", "mastered"
+        rating: One of "again", "hard", "good", "easy"
 
     Returns:
         Dict with updated progress info
@@ -464,7 +355,7 @@ async def apply_rating(
         raise ValueError("No progress record found. User must submit successfully first.")
 
     # Calculate new values using SM-2 algorithm
-    new_interval, new_ease, is_mastered = calculate_next_review(
+    new_interval, new_ease = calculate_next_review(
         current_interval=progress.interval_days,
         ease_factor=progress.ease_factor,
         rating=rating,
@@ -473,15 +364,10 @@ async def apply_rating(
     # Update progress record
     progress.interval_days = new_interval
     progress.ease_factor = new_ease
-    progress.is_mastered = is_mastered
     progress.review_count += 1
     progress.times_solved += 1
     progress.last_solved_at = _utcnow()
-
-    if is_mastered:
-        progress.next_review_date = None
-    else:
-        progress.next_review_date = _utc_date() + timedelta(days=new_interval)
+    progress.next_review_date = _utc_date() + timedelta(days=new_interval)
 
     logger.info(
         "rating_applied",
@@ -490,15 +376,15 @@ async def apply_rating(
         rating=rating,
         new_interval=new_interval,
         new_ease=new_ease,
-        is_mastered=is_mastered,
+        is_mastered=progress.is_mastered,
         next_review=str(progress.next_review_date),
     )
 
     return {
         "interval_days": new_interval,
         "ease_factor": round(new_ease, 2),
-        "next_review_date": progress.next_review_date.isoformat() if progress.next_review_date else None,
-        "is_mastered": is_mastered,
+        "next_review_date": progress.next_review_date.isoformat(),
+        "is_mastered": progress.is_mastered,
         "review_count": progress.review_count,
         "times_solved": progress.times_solved,
     }

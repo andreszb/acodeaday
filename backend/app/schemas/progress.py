@@ -16,7 +16,6 @@ class UserProgressSchema(BaseModel):
     last_solved_at: datetime | None
     next_review_date: date | None
     is_mastered: bool
-    show_again: bool
 
     model_config = {"from_attributes": True}
 
@@ -44,16 +43,20 @@ class TodaySessionResponse(BaseModel):
     """
     Daily session response with up to 3 problems.
 
-    Includes 2 review problems (if due) + 1 new problem.
+    Normally 2 reviews + 1 new problem; 3 reviews when backlogged.
     """
 
     review_problems: list[ProblemProgressSchema] = Field(
-        ..., description="Problems due for review (max 2)"
+        ..., description="Problems due for review, oldest first (max 3 when backlogged)"
     )
     new_problem: ProblemProgressSchema | None = Field(
         None, description="Next unsolved problem"
     )
-    total_mastered: int = Field(..., description="Total mastered problems")
+    backlogged: bool = Field(
+        False,
+        description="More reviews are overdue than the daily cap; the new-problem slot went to a review",
+    )
+    total_mastered: int = Field(..., description="Problems with a review interval of 30+ days")
     total_solved: int = Field(..., description="Total problems solved at least once")
 
 
@@ -81,7 +84,6 @@ class UserProgressBasicSchema(BaseModel):
     last_solved_at: datetime | None
     next_review_date: date | None
     is_mastered: bool
-    show_again: bool
 
     model_config = {"from_attributes": True}
 
@@ -101,35 +103,8 @@ class ProgressResponse(BaseModel):
     )
     total_problems: int = Field(..., description="Total problems in dataset")
     completed_problems: int = Field(..., description="Problems solved at least once")
-    mastered_problems: int = Field(..., description="Problems mastered (solved 2x)")
+    mastered_problems: int = Field(..., description="Problems with a review interval of 30+ days")
 
-
-class SubmissionBasicSchema(BaseModel):
-    """Basic submission info for mastered problems."""
-
-    id: UUID
-    code: str
-    language: str
-    passed: bool
-    runtime_ms: int | None
-    memory_kb: int | None
-    submitted_at: datetime
-
-    model_config = {"from_attributes": True}
-
-
-class MasteredProblemSchema(BaseModel):
-    """Schema for mastered problems list (nested structure for frontend)."""
-
-    problem: ProblemBasicSchema
-    user_progress: UserProgressBasicSchema
-    last_submission: SubmissionBasicSchema | None
-
-
-class MasteredProblemsResponse(BaseModel):
-    """Response wrapper for mastered problems list."""
-
-    mastered_problems: list[MasteredProblemSchema]
 
 
 class SubmissionSchema(BaseModel):
@@ -158,13 +133,6 @@ class SubmissionSchema(BaseModel):
     model_config = {"from_attributes": True}
 
 
-class ShowAgainResponse(BaseModel):
-    """Response from marking a problem to show again."""
-
-    success: bool = Field(..., description="Whether the operation succeeded")
-    message: str = Field(..., description="Status message")
-
-
 # --- Schemas for pattern grouping ---
 
 
@@ -177,7 +145,7 @@ class PatternGroupSchema(BaseModel):
     )
     total_count: int = Field(..., description="Total problems in this pattern")
     solved_count: int = Field(..., description="Problems solved at least once")
-    mastered_count: int = Field(..., description="Problems mastered in this pattern")
+    mastered_count: int = Field(..., description="Problems in this pattern with a 30+ day interval")
 
 
 class PatternsResponse(BaseModel):

@@ -4,7 +4,6 @@ import {
   Home,
   Menu,
   TrendingUp,
-  Award,
   LogOut,
   X,
   Code2,
@@ -99,19 +98,6 @@ export default function Header() {
           >
             <TrendingUp size={20} />
             <span className="font-medium">Progress Overview</span>
-          </Link>
-
-          <Link
-            to="/mastered"
-            onClick={() => setIsOpen(false)}
-            className="flex items-center gap-3 p-3 rounded-lg hover:bg-gray-800 transition-colors mb-2"
-            activeProps={{
-              className:
-                'flex items-center gap-3 p-3 rounded-lg bg-cyan-600 hover:bg-cyan-700 text-gray-950 transition-colors mb-2',
-            }}
-          >
-            <Award size={20} />
-            <span className="font-medium">Mastered Problems</span>
           </Link>
 
           <a

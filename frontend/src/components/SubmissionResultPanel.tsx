@@ -1,8 +1,19 @@
 import { useState } from 'react'
-import { X, CheckCircle2, XCircle, AlertCircle, Download, RotateCcw, Frown, Smile, Trophy } from 'lucide-react'
+import { X, CheckCircle2, XCircle, AlertCircle, Download, RotateCcw, Frown, Smile, Trophy, Zap } from 'lucide-react'
 import type { SubmitCodeResponse, FunctionSignature, Rating, RatingResponse } from '../types/api'
 import { useRateSubmission } from '../hooks/useRateSubmission'
 import { useQueryClient } from '@tanstack/react-query'
+
+// Mirrors calculate_next_review in backend/app/services/progress.py, for button previews only
+const MAX_INTERVAL_DAYS = 180
+const FIRST_INTERVALS = { hard: 1, good: 3, easy: 4 } as const
+const GROWTH = { hard: () => 1.2, good: (ease: number) => ease, easy: (ease: number) => ease * 1.3 } as const
+
+function previewInterval(rating: 'hard' | 'good' | 'easy', interval: number, ease: number): number {
+  if (interval === 0) return FIRST_INTERVALS[rating]
+  const grown = Math.max(interval + 1, Math.floor(interval * GROWTH[rating](ease)))
+  return Math.min(MAX_INTERVAL_DAYS, grown)
+}
 
 interface SubmissionResultPanelProps {
   result: SubmitCodeResponse
@@ -48,6 +59,8 @@ export function SubmissionResultPanel({
 
   // Show rating buttons if needed and not yet rated
   const showRatingButtons = result.needs_rating && !ratingResult
+  const currentInterval = result.interval_days ?? 0
+  const currentEase = result.ease_factor ?? 2.5
 
   // Determine status
   const getStatus = () => {
@@ -262,7 +275,7 @@ export function SubmissionResultPanel({
                   <Frown className="w-6 h-6 text-orange-400" />
                   <span className="text-orange-400 font-semibold">Hard</span>
                   <span className="text-xs text-gray-400">
-                    {result.interval_days ? `${Math.max(1, Math.round(result.interval_days * 1.2))}d` : '1d'}
+                    {previewInterval('hard', currentInterval, currentEase)}d
                   </span>
                 </button>
                 <button
@@ -273,19 +286,19 @@ export function SubmissionResultPanel({
                   <Smile className="w-6 h-6 text-blue-400" />
                   <span className="text-blue-400 font-semibold">Good</span>
                   <span className="text-xs text-gray-400">
-                    {result.interval_days && result.ease_factor
-                      ? `${Math.round(result.interval_days * result.ease_factor)}d`
-                      : '3d'}
+                    {previewInterval('good', currentInterval, currentEase)}d
                   </span>
                 </button>
                 <button
-                  onClick={() => handleRating('mastered')}
+                  onClick={() => handleRating('easy')}
                   disabled={rateSubmission.isPending}
                   className="flex flex-col items-center gap-2 p-4 bg-green-500/20 hover:bg-green-500/30 border border-green-500/40 rounded-lg transition-colors disabled:opacity-50"
                 >
-                  <Trophy className="w-6 h-6 text-green-400" />
-                  <span className="text-green-400 font-semibold">Mastered</span>
-                  <span className="text-xs text-gray-400">Done!</span>
+                  <Zap className="w-6 h-6 text-green-400" />
+                  <span className="text-green-400 font-semibold">Easy</span>
+                  <span className="text-xs text-gray-400">
+                    {previewInterval('easy', currentInterval, currentEase)}d
+                  </span>
                 </button>
               </div>
               {rateSubmission.isPending && (
@@ -305,26 +318,25 @@ export function SubmissionResultPanel({
                   <div className="text-sm text-gray-400">
                     Times Solved: <span className="text-cyan-400 font-semibold">{ratingResult.times_solved}</span>
                   </div>
-                  {ratingResult.is_mastered ? (
+                  {ratingResult.is_mastered && (
                     <div className="text-green-400 font-semibold text-sm flex items-center gap-2">
                       <Trophy className="w-4 h-4" />
-                      Mastered! Problem removed from rotation.
-                    </div>
-                  ) : (
-                    <div className="text-sm text-gray-400">
-                      Next Review: <span className="text-cyan-400 font-semibold">
-                        {ratingResult.next_review_date
-                          ? new Date(ratingResult.next_review_date).toLocaleDateString()
-                          : `in ${ratingResult.interval_days} day${ratingResult.interval_days !== 1 ? 's' : ''}`}
-                      </span>
+                      Mastered
                     </div>
                   )}
+                  <div className="text-sm text-gray-400">
+                    Next Review: <span className="text-cyan-400 font-semibold">
+                      {ratingResult.next_review_date
+                        ? new Date(ratingResult.next_review_date).toLocaleDateString()
+                        : `in ${ratingResult.interval_days} day${ratingResult.interval_days !== 1 ? 's' : ''}`}
+                    </span>
+                  </div>
                 </div>
               </div>
             </div>
           )}
 
-          {/* Progress Info (for already mastered or failed submissions) */}
+          {/* Progress Info (solved before it was due) */}
           {!showRatingButtons && !ratingResult && result.times_solved !== undefined && (
             <div className="bg-cyan-500/10 border border-cyan-500/30 rounded-lg p-4">
               <div className="flex items-center justify-between">
@@ -335,10 +347,10 @@ export function SubmissionResultPanel({
                   {result.is_mastered && (
                     <div className="text-green-400 font-semibold text-sm flex items-center gap-2">
                       <CheckCircle2 className="w-4 h-4" />
-                      Mastered!
+                      Mastered
                     </div>
                   )}
-                  {result.next_review_date && !result.is_mastered && (
+                  {result.next_review_date && (
                     <div className="text-sm text-gray-400">
                       Next Review: <span className="text-cyan-400">{new Date(result.next_review_date).toLocaleDateString()}</span>
                     </div>

@@ -104,8 +104,24 @@ function Dashboard() {
           </div>
         )}
 
+        {/* Behind on reviews: the new-problem slot went to a review; new is opt-in */}
+        {newProblem && data?.backlogged && (
+          <div className="mb-8 bg-gray-800/50 border border-gray-700 rounded-xl p-4 flex flex-wrap items-center justify-between gap-3">
+            <p className="text-gray-400 text-sm">
+              You're behind on reviews, so today's new problem is paused until you catch up.
+            </p>
+            <Link
+              to="/problem/$slug"
+              params={{ slug: newProblem.slug }}
+              className="text-sm font-semibold text-green-400 hover:text-green-300"
+            >
+              Start new problem anyway: {newProblem.title} →
+            </Link>
+          </div>
+        )}
+
         {/* New Problem Section */}
-        {newProblem && (
+        {newProblem && !data?.backlogged && (
           <div className="mb-8">
             <div className="flex items-center gap-2 mb-4">
               <Code className="text-green-400" size={24} />
@@ -158,7 +174,7 @@ function ProblemCard({ problem, type }: ProblemCardProps) {
             </span>
             {type === 'review' && (
               <span className="px-2 py-1 bg-orange-500/20 text-orange-400 rounded-full text-xs font-semibold">
-                Review {problem.times_solved}/2
+                Solved {problem.times_solved}×
               </span>
             )}
           </div>

@@ -11,7 +11,6 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as LoginRouteImport } from './routes/login'
-import { Route as MasteredRouteImport } from './routes/mastered'
 import { Route as ProgressRouteImport } from './routes/progress'
 import { Route as ProblemSlugRouteImport } from './routes/problem.$slug'
 import { Route as DemoApiNamesRouteImport } from './routes/demo/api.names'
@@ -30,11 +29,6 @@ const IndexRoute = IndexRouteImport.update({
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const MasteredRoute = MasteredRouteImport.update({
-  id: '/mastered',
-  path: '/mastered',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProgressRoute = ProgressRouteImport.update({
@@ -86,7 +80,6 @@ const DemoStartSsrSpaModeRoute = DemoStartSsrSpaModeRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
-  '/mastered': typeof MasteredRoute
   '/progress': typeof ProgressRoute
   '/problem/$slug': typeof ProblemSlugRoute
   '/demo/api/names': typeof DemoApiNamesRoute
@@ -100,7 +93,6 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
-  '/mastered': typeof MasteredRoute
   '/progress': typeof ProgressRoute
   '/problem/$slug': typeof ProblemSlugRoute
   '/demo/api/names': typeof DemoApiNamesRoute
@@ -115,7 +107,6 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/login': typeof LoginRoute
-  '/mastered': typeof MasteredRoute
   '/progress': typeof ProgressRoute
   '/problem/$slug': typeof ProblemSlugRoute
   '/demo/api/names': typeof DemoApiNamesRoute
@@ -131,7 +122,6 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/login'
-    | '/mastered'
     | '/progress'
     | '/problem/$slug'
     | '/demo/api/names'
@@ -145,7 +135,6 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/login'
-    | '/mastered'
     | '/progress'
     | '/problem/$slug'
     | '/demo/api/names'
@@ -159,7 +148,6 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/login'
-    | '/mastered'
     | '/progress'
     | '/problem/$slug'
     | '/demo/api/names'
@@ -174,7 +162,6 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   LoginRoute: typeof LoginRoute
-  MasteredRoute: typeof MasteredRoute
   ProgressRoute: typeof ProgressRoute
   ProblemSlugRoute: typeof ProblemSlugRoute
   DemoApiNamesRoute: typeof DemoApiNamesRoute
@@ -200,13 +187,6 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/mastered': {
-      id: '/mastered'
-      path: '/mastered'
-      fullPath: '/mastered'
-      preLoaderRoute: typeof MasteredRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/progress': {
@@ -278,7 +258,6 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   LoginRoute: LoginRoute,
-  MasteredRoute: MasteredRoute,
   ProgressRoute: ProgressRoute,
   ProblemSlugRoute: ProblemSlugRoute,
   DemoApiNamesRoute: DemoApiNamesRoute,

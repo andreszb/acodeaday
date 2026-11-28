@@ -1,13 +1,63 @@
 """Tests for progress routes."""
 
-from datetime import date
+import uuid
+from datetime import date, timedelta
 
 import pytest
 from httpx import AsyncClient
-from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.tables import Problem, UserProgress
+from app.db.tables import Difficulty, Problem, UserProgress
+
+
+@pytest.mark.asyncio
+async def test_get_today_backlogged_gives_new_slot_to_review(
+    client: AsyncClient, auth_headers: dict, test_db: AsyncSession, test_user_id: str
+):
+    """With more than 2 overdue reviews, the third slot is a review; new problem stays opt-in."""
+    for seq in range(1, 6):
+        problem = Problem(
+            id=uuid.uuid4(),
+            title=f"Problem {seq}",
+            slug=f"problem-{seq}",
+            description="Test problem",
+            difficulty=Difficulty.EASY,
+            pattern=["array"],
+            sequence_number=seq,
+            constraints=[],
+            examples={"examples": []},
+        )
+        test_db.add(problem)
+        await test_db.flush()
+        if seq <= 4:  # 4 overdue reviews, oldest first by seq
+            test_db.add(
+                UserProgress(
+                    user_id=test_user_id,
+                    problem_id=problem.id,
+                    times_solved=1,
+                    interval_days=3,
+                    next_review_date=date.today() - timedelta(days=10 - seq),
+                )
+            )
+    await test_db.commit()
+
+    response = await client.get("/api/today", headers=auth_headers)
+    assert response.status_code == 200
+    data = response.json()
+
+    assert data["backlogged"] is True
+    assert [p["slug"] for p in data["review_problems"]] == ["problem-1", "problem-2", "problem-3"]
+    assert data["new_problem"]["slug"] == "problem-5"
+
+
+@pytest.mark.asyncio
+async def test_mastered_endpoints_removed(client: AsyncClient, auth_headers: dict):
+    """Mastered problems no longer leave rotation, so the list and show-again are gone."""
+    assert (await client.get("/api/mastered", headers=auth_headers)).status_code == 404
+    response = await client.post(
+        f"/api/mastered/{uuid.uuid4()}/show-again", headers=auth_headers
+    )
+    assert response.status_code == 404
 
 
 @pytest.mark.asyncio
@@ -40,6 +90,7 @@ async def test_get_today_with_progress(
     # Should have 1 new problem (problem-3)
     assert data["new_problem"] is not None
     assert data["new_problem"]["slug"] == "problem-3"
+    assert data["backlogged"] is False
 
     # Stats
     assert data["total_mastered"] == 1
@@ -56,73 +107,14 @@ async def test_get_progress(
 
     data = response.json()
     assert data["total_problems"] == 3
-    assert data["solved_count"] == 2
-    assert data["mastered_count"] == 1
-    assert data["in_progress_count"] == 1
-    assert data["unsolved_count"] == 1
-    assert data["due_for_review"] == 1
+    assert data["completed_problems"] == 2
+    assert data["mastered_problems"] == 1
 
-    # Breakdowns
-    assert "easy" in data["problems_by_difficulty"]
-    assert "array" in data["problems_by_pattern"]
-
-
-@pytest.mark.asyncio
-async def test_get_mastered(
-    client: AsyncClient, auth_headers: dict, problems_with_progress: list[Problem]
-):
-    """Test getting mastered problems."""
-    response = await client.get("/api/mastered", headers=auth_headers)
-    assert response.status_code == 200
-
-    data = response.json()
-    assert len(data) == 1
-    assert data[0]["slug"] == "problem-2"
-    assert data[0]["times_solved"] == 2
-    assert data[0]["show_again"] is False
-
-
-@pytest.mark.asyncio
-async def test_show_again(
-    client: AsyncClient,
-    auth_headers: dict,
-    problems_with_progress: list[Problem],
-    test_db: AsyncSession,
-    test_user_id: str,
-):
-    """Test marking a mastered problem to show again."""
-    problem_id = problems_with_progress[1].id  # Problem 2 (mastered)
-
-    response = await client.post(
-        f"/api/mastered/{problem_id}/show-again", headers=auth_headers
-    )
-    assert response.status_code == 200
-    assert response.json()["success"] is True
-
-    # Verify in database
-    result = await test_db.execute(
-        select(UserProgress)
-        .where(UserProgress.user_id == test_user_id)
-        .where(UserProgress.problem_id == problem_id)
-    )
-    progress = result.scalar_one()
-
-    assert progress.show_again is True
-    assert progress.is_mastered is False
-    assert progress.next_review_date == date.today()
-
-
-@pytest.mark.asyncio
-async def test_show_again_not_mastered(
-    client: AsyncClient, auth_headers: dict, problems_with_progress: list[Problem]
-):
-    """Test marking a non-mastered problem to show again (should fail)."""
-    problem_id = problems_with_progress[0].id  # Problem 1 (not mastered)
-
-    response = await client.post(
-        f"/api/mastered/{problem_id}/show-again", headers=auth_headers
-    )
-    assert response.status_code == 400
+    by_slug = {p["problem"]["slug"]: p["user_progress"] for p in data["problems"]}
+    assert by_slug["problem-1"]["is_mastered"] is False
+    assert by_slug["problem-2"]["is_mastered"] is True
+    assert "show_again" not in by_slug["problem-2"]
+    assert by_slug["problem-3"] is None
 
 
 @pytest.mark.asyncio

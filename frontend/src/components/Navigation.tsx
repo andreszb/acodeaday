@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import { Home, TrendingUp, Trophy, LogOut, Menu, X } from 'lucide-react'
+import { Home, TrendingUp, LogOut, Menu, X } from 'lucide-react'
 import { useState } from 'react'
 
 interface NavigationProps {
@@ -12,7 +12,6 @@ export function Navigation({ onLogout }: NavigationProps) {
   const navLinks = [
     { to: '/', label: 'Dashboard', icon: Home },
     { to: '/progress', label: 'Progress', icon: TrendingUp },
-    { to: '/mastered', label: 'Mastered', icon: Trophy },
   ]
 
   return (
