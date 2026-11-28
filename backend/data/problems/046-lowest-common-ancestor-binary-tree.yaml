@@ -1,0 +1,150 @@
+title: "Lowest Common Ancestor of a Binary Tree"
+sequence_number: 46
+leetcode_no: 236
+difficulty: medium
+pattern:
+  - tree
+  - dfs
+  - recursion
+
+description: |
+  Given a binary tree, find the **lowest common ancestor** (LCA) of two given nodes `p` and `q`.
+
+  The LCA is the lowest node in the tree that has both `p` and `q` as descendants. A node counts as a descendant of itself.
+
+  Unlike the BST version of this problem, the values here are **not** ordered, so you can't decide which side to search by comparing values.
+
+  **How this problem is judged:** the tree is given as a level-order list (LeetCode style, `None` for missing children), `p` and `q` are node values, and you return the LCA's value. All values are unique.
+
+constraints:
+  - "The number of nodes in the tree is in the range [2, 10^5]"
+  - "-10^9 <= Node.val <= 10^9"
+  - "All Node.val are unique"
+  - "p != q"
+  - "p and q exist in the tree"
+
+examples:
+  - input: "root = [3,5,1,6,2,0,8,null,null,7,4], p = 5, q = 1"
+    output: "3"
+    explanation: "5 and 1 sit in different subtrees of the root."
+  - input: "root = [3,5,1,6,2,0,8,null,null,7,4], p = 5, q = 4"
+    output: "5"
+    explanation: "4 is a descendant of 5, and a node can be its own ancestor."
+  - input: "root = [1,2], p = 1, q = 2"
+    output: "1"
+
+languages:
+  python:
+    starter_code: |
+      class Solution:
+          def lowestCommonAncestor(self, root: List, p: int, q: int) -> int:
+              pass
+    reference_solution: |
+      class Solution:
+          def lowestCommonAncestor(self, root: List, p: int, q: int) -> int:
+
+              from collections import deque
+
+              class TreeNode:
+                  def __init__(self, val=0):
+                      self.val = val
+                      self.left = None
+                      self.right = None
+
+              def build_tree(arr):
+                  if not arr or arr[0] is None:
+                      return None
+                  root = TreeNode(arr[0])
+                  queue = deque([root])
+                  i = 1
+                  while queue and i < len(arr):
+                      node = queue.popleft()
+                      if i < len(arr) and arr[i] is not None:
+                          node.left = TreeNode(arr[i])
+                          queue.append(node.left)
+                      i += 1
+                      if i < len(arr) and arr[i] is not None:
+                          node.right = TreeNode(arr[i])
+                          queue.append(node.right)
+                      i += 1
+                  return root
+
+              tree = build_tree(root)
+
+              # Iterative post-order so deep trees don't hit the recursion limit.
+              found = {}
+              stack = [(tree, False)]
+              while stack:
+                  node, visited = stack.pop()
+                  if node is None:
+                      continue
+                  if not visited:
+                      stack.append((node, True))
+                      stack.append((node.right, False))
+                      stack.append((node.left, False))
+                      continue
+                  left = found.get(id(node.left)) if node.left else None
+                  right = found.get(id(node.right)) if node.right else None
+                  if node.val in (p, q) or (left and right):
+                      found[id(node)] = node
+                  else:
+                      found[id(node)] = left or right
+              return found[id(tree)].val
+    function_signature:
+      name: lowestCommonAncestor
+      params:
+        - name: root
+          type: "List"
+        - name: p
+          type: "int"
+        - name: q
+          type: "int"
+      return_type: "int"
+
+test_cases:
+  - input: [[3, 5, 1, 6, 2, 0, 8, null, null, 7, 4], 5, 1]
+    expected: 3
+  - input: [[3, 5, 1, 6, 2, 0, 8, null, null, 7, 4], 5, 4]
+    expected: 5
+  - input: [[3, 5, 1, 6, 2, 0, 8, null, null, 7, 4], 7, 4]
+    expected: 2
+  - input: [[3, 5, 1, 6, 2, 0, 8, null, null, 7, 4], 6, 8]
+    expected: 3
+  - input: [[3, 5, 1, 6, 2, 0, 8, null, null, 7, 4], 3, 4]
+    expected: 3
+  - input: [[1, 2], 1, 2]
+    expected: 1
+  - input: [[1, 2], 2, 1]
+    expected: 1
+  - input: [[1, null, 2, null, 3], 3, 2]
+    expected: 2
+  - input: [[154, -388, 942, 518, 183, null, null, 706, null, null, null, null, 524], 154, 518]
+    expected: 154
+  - input: [[176, 971, 991, -409, -168, null, null, -195, 956, -918, 285, 839, 703, null, null, 330, 723, -483, null, 589, 220, null, 824, -712, null, null, 646, null, -855, null, null, null, -846, -466, 908, null, null, null, null, -735, null, null, null, -203], -712, 991]
+    expected: 176
+  - input: [[-61, 689, -373, -24, -933, 830, -256, 70, -801, null, null, -158, 934, 677, 280, 366, null, null, null, 210, null, 71, -333, -192, -459, 439, -312, null, null, 884, 780, 134, -197, null, null, null, null, -659, -869, -815, 501, -184, null, null, 927, 440, null, null, null, null, null, null, -716, null, null, 517, null, -638, null, 278, 9, null, null, null, null, null, null, null, null, 250, null, null, null, 803, null, -351], 501, 71]
+    expected: -373
+  - input: [[309, -77, -673, 748, 695, -297, null, null, 456, 969, 508, null, null, null, null, 948, 192, -182, -266, 11, -464, -448, 479, 916, 4, -694, null, 151, null, 385, null, null, null, null, null, 81, null, 111, 868, null, null, 381, null, null, null, null, null, -998, null, null, null, -47, null, null, null, -638], -673, 969]
+    expected: 309
+  - input: [[498, 810, -26, 989, -669, -927, 136, 348, -271, -326, -707, -357, -143, 89, null, null, null, 953, 935, null, null, null, null, null, null, 664, 150, 19, 608, -579, -496, null, -688, null, null, 930, null, null, null, null, -481, null, null, null, null, null, 888, null, null, null, null, null, 764], 19, -326]
+    expected: 498
+  - input: [[-791, -189, -263, 171, -710, null, 999, null, -749, -257, 162, null, 305, null, 899, -441, -195, -831, -360, 709, 595, null, 973, null, null, -726, -692, null, 876, 229, null, null, null, null, null, null, null, null, 497], 999, 709]
+    expected: 999
+  - input: [[-310, -91, 678, 984, 134, -422, 770, -308, 743, 612, 829, null, null, -110, -722, null, null, 286, 862, 375, null, null, null, null, 830, null, null, null, null, -395, 156, 776, null, 2, -955, null, null, null, null, null, null, null, null, 408], 770, -308]
+    expected: -310
+  - input: [[-112, -750, -528, 540, 847, null, -88, -987, 653, 662, 501, null, null, null, 268, -879, -586, -611, 806, null, null, null, 360, 29, 116, 869, null, 795, 379, -928, 13, null, null, null, null, null, null, null, null, 635, null, -198, 553, null, null, null, null, null, 652, 993], 553, -198]
+    expected: 379
+  - input: [[858, -155, -238, -629, 143, -659, -745, -643, null, 428, null, null, 642, null, -934, null, null, null, null, null, 343], -934, 858]
+    expected: 858
+  - input: [[-435, -708, 793, 204, -222, 752, null, null, 436, 698, -928, 94, -368, null, -981, 207, null, null, 777, null, -182, null, null, -960, null, null, null, 652, -185, null, null, null, null, null, -257], 94, 204]
+    expected: -435
+  - input: [[-413, -508, 277, 985, 406, -168, 445, null, null, 21, 33, 798, null, null, 201, -191, 177, null, 106, -242, 737, null, null, null, null, 548, -392, null, null, null, null, 489, null, null, null, null, -920, -124], 33, 201]
+    expected: -413
+  - input: [[-662, -258, 770, null, -569, 587, -430, 940, 895, 711, null, null, -546, 491, 125, 368, 517, 354, null, 959, 2, 228, null, 787, -878, 62, -440, -540, null, null, null, 152, null, -446, 652, -270, null, null, null, -715, null, null, null, -345, 897, -54, -739, null, null, null, null, null, -712, null, 889, null, null, 79, null, null, null, null, -445, null, -317, null, null, null, null, null, null, -695, -647, null, null, 54], 787, 368]
+    expected: -569
+  - input: [[-981, -152, 372, -181, 348, -904, 744, 101, 894, null, 457, -199, null, -724, 569, 27, null, null, 736, -761, null, -442, null, null, null, null, null, -70, -684, 816, 859, 676, null, -77, 834, null, -615, null, null, null, 295, null, null, null, null, -131, -553, 640, -640, null, null, null, null, null, -542, null, null, 482, null, null, 258, null, 247, -72, null, null, null, null, 458], 458, -724]
+    expected: 372
+  - input: [[655, 565, -345, -725, -224, 232, -780, 408, null, -550, -883, 488, null, null, null, -242, -564, null, null, -482, null, null, 941, -21, null, null, null, null, 754, -165, null, null, null, 811, -171, null, null, null, null, null, -713], 655, -345]
+    expected: 655
+  - input: [[925389325, -808770674, -755311608, -376394433, 127409798, 348806110, 276170732, -794779843, -7472239, -533354311, 70493307, 653740913, 28822518, 343166465, -631281733, -611568379, 430071219, 477762907, -452988825, 549189539, 388866252, 516246783, 378756880, -939496530, -969440945, 260084384, null, 343266720, 410040384, -806751530, 587146961, 846286609, 439631718, -967914490, 172197980, -800154016, -121602480, 675742074, 451286425, -126163388, 461986344, 302309282, -820763245, 233999087, 276839436, 809418313, 465283526, null, null, null, null, -108163646, -354515849, -946672086, null, 370073501, null, 90546043, -878166861, 418584863, 82567048, -135878185, null, null, null, -264686455, null, -1765681, -711219836, 646365296, -704173741, -191974927, -20431945, null, -680651585, null, null, 750210227, 304583835, -17589764, -97788648, null, 271134095, -283683390, -824383431, 377170666, -394394217, -45429298, 223121683, 459354902, 774334462, -563254016, -543439034, -453965609, -233447982, null, 397532996, null, 791270882, -191352442, 728964798, 570222662, null, -418351878, -498047182, null, -375936031, 527101808, -755824687, -340964637, 503474130, 681817075, null, 132082148, 484465624, null, null, -866165486, 378610465, 453156631, null, -787044218, -482058158, 823035580, 962972783, 238465561, 981905279, -335506625, null, null, null, 41375811, -855335880, -263017702, 238034753, null, null, null, 839857434, -509231812, 990575014, 849061741, 456342002, -45154015, -803142598, -641038826, 32138846, 591226845, -320171955, 402634930, -454713464, 999447099, null, 299344011, null, -671061086, -594675228, null, null, -592340664, 962599794, null, null, 882842211, 966702035, null, null, null, -582338052, null, -89632920, null, null, 112308860, null, -602780493, 414430313, -250151420, 951157202, -191279117, null, null, 982128852, null, null, null, null, -741201076, null, 232467636, null, null, null, null, null, 53090705, -313569323, null, null, 392396395, -229158453, -681878277, 700565249, -172853914, 202609605, 138473621, 340599898, -897873261, 34994453, -292676755, null, 579234093, null, 403396631, -810216623, 839301559, -265293566, -727268839, -274262769, -687747452, 297821053, 156914951, -928638843, 189888236, -395069876, 123046219, -274034283, -924214175, 888313536, -130746041, null, 107066403, -113657624, -775512881, null, 795002881, 466708799, -793939759, 657633910, null, 671762305, 577908455, -88744225, -854105697, null, -584741151, -394275546, null, null, -514718013, 889912063, null, null, 566463777, -544242684, null, 778513138, null, null, null, null, null, null, null, null, null, 113090755, null, -107298689, -769804573, 689059927, 55386528, 66052144, null, null, null, -113160409, null, -840610806, -605667951, 268619909, null, -66052799, null, null, null, -273592607, null, null, null, -537511761, 853427181, 726923530, 496624640, -276199612, 206358830, -953529639, -993932941, -653662320, -897230182, null, 688373854, null, -972115835, 512233799, -599922286, null, null, null, 124489042, 380129510, 895106386, 297773270, 127222010, -46856360, 81916626, -843579194, -333472846, 712215677, 993108176, -972633643, -194117331, 471837429, -300570610, -776473283, -147617657, null, -255062023, -372821424, null, null, 566015183, null, null, null, -780881716, 605167551, 354739654, null, null, 266233642, null, null, 677589183, -993971547, null, 916683142, null, null, -283356927, 49335484, -411484096, 697162846, -295469155, null, 625312353, 575253353, -533385426, -306867755, null, null, null, 931259063, -68214110, 11840202, 931906445, -320743737, 908564966, null, 286784508, null, -63240790, 222747611, -433844449, 268028185, null, null, null, null, null, null, null, null, 274908210, null, null, -580420313, 679930068, -537618591, 582189463, -321008552, null, null, null, -872452766, null, null, null, null, null, null, null, null, null, null, null, 834019417, -308710267, null, -297762962, null, null, -932836588, null, null, null, null, -950742428, 608189205, null, -282021435, null, null, null, -557224133, 141100993, -494714120, null, null, null, 336964259, null, -284129632, null, null, null, 648174663, 133874935, 421932540, null, -472121690, -517860665, null, null, 65628470, null, 671227909, -327115710, null, 121266791, null, -225934556, 882671682, 176321627, 479868069, 752121249, -899143094, null, null, null, -326961864, null, null, 821081602, null, null, null, 2179901, 509669810, -806492608, null, null, -226780749, 96673772, 122435166, 521056067, -772941978, null, -789848913, 972977039, null, null, null, 365309283, 463467177, null, null, 464546219, null, -6108017, null, null, null, null, 382774130, 319797207, null, null, -157118939, -308912615, null, -474126200, null, null, null, null, 562826122, 426170207, 921813858, 820658757, 358122035, null, -646241711, -126155837, null, null, 376851171, null, 530845579, null, -3676332, 772238629, null, null, -141447594, null, null, null, null, null, null, -999526282, null, null, null, -713943803, 893645458, null, -560588611, null, null, -410238178, null, null, -421024441, null, -932491960, null, null, null, null, null, null, null, 384914076, null, null, 833466815, null, null, null, null, -63588750, null, null, null, null, null, 785703723, null, null, null, null, 145664959, -641901556, null, null, 646140768, 749846881, -513056761, null, null, null, 382161150, -765267328, 536833787, null, -138268003, -285347849, null, null, 40353151, null, null, null, -682689411, null, -553627216, null, null, 850511569, -905942705, 360774906, -254117763, -900601883, null, null, null, 121012952, 223802486, 500403040, 955579959, -605179860, null, null, null, -446632817, null, null, null, null, null, 274180301, null, null, null, null, null, null, null, null, 37097548, 264913558, 869747142, -952643764, -701504634, null, null, 515847259, -141787165, -739030121, null, null, -402351852, -68008555, null, 443118908, null, -817201785, null, null, null, null, null, null, 750805983, null, null, -463598442, null, null, null, null, null, null, null, null, null, null, null, -534298704, null, -191447957, null, null, null, null, null, null, null, null, -358570758, -22316263, null, null, null, null, null, null, null, null, null, null, -384104522, -780643273, -495965211, 123214809, -633183148, -15301660, null, null, null, 877685463, null, null, null, null, null, null, 6598344, -859418217, -549331441, null, null, null, null, 879610430, 611126449, -620926394, -229653427, null, null, null, null, null, null, null, null, null, null, -792363836, null, null, 413735950, null, -250009768, -616200212, null, null, -633034998, -293592922, null, null, -130175341, null, null, 781976228, -952524115, -535332953, 384854817, -758284358, -393836430, -839994989, null, 166357858, -780128003, null, 176864781, null, null, null, -861910456, -790941360, 844463802, -708819077, null, null, null, null, 344601064, 821255367, 557703224, 220971189, null, -501727404, 483786021, null, null, -620773830, null, 92321642, null, null, null, null, null, -251200648, 589024338, null, null, null, null, 302284214, null, 424454643, null, null, null, null, -153507696, -393182852, -166795482, null, 907048700, null, null, null, 347308190, -645957881, null, 405999187, null, null, -777076608, null, null, 36566906, -292258424, 370839128, -706915405, null, -878951239, 339524934, null, 810572543, null, null, 624376998, -735690947, null, null, null, null, -253647354, null, null, null, 496320763, null, null, 312673367, null, null, null, null, 515636450, null, -530760274, null, 939017628, null, null, null, null, -871332093, -754571278, null, null, null, -381071509, 501661498, 642145089, null, -886192508, null, -157268614, -527440005, null, null, null, null, 798799622, null, null, null, -463950639, 319648747, null, null, null, null, null, null, null, null, null, null, -317447858, null, -954888311, null, null, null, -472801985, null, null, -463465239, -127361164, null, 130393021, 11022930, -998134750, -647776921, -272466803, 99017462, null, null, null, null, null, null, null, null, null, 4886630, null, null, 448045887, null, null, null, null, null, -43628755, -567985275, null, 211400399, null, -375880054, -208638174, null, -946164107, -881066564, 105403820, null, null, null, null, null, null, null, null, null, 872884115, -841926002, null, null, null, null, 820526433, null, 262379543, null, null, null, null, null, null, 866149773, 54178356, null, null, null, null, null, null, null, null, null, null, null, null, -129707865, 346350370, -875649685, null, 45384609, null, null, -8008360, null, null, null, null, null, -769275240, null, null, null, -222921489, null, null, null, null, null, null, null, null, 991667877], -905942705, 833466815]
+    expected: -808770674

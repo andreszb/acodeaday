@@ -1,0 +1,108 @@
+title: "Accounts Merge"
+sequence_number: 48
+leetcode_no: 721
+difficulty: medium
+comparison_strategy: unordered_array
+pattern:
+  - union-find
+  - dfs
+  - graph
+  - hash-map
+
+description: |
+  You are given a list `accounts`, where `accounts[i][0]` is a name and the rest of `accounts[i]` are email addresses belonging to that account.
+
+  Two accounts belong to the same person if they share at least one email. People can have the same name and still be different people. A person can have any number of accounts, but all of them have the same name.
+
+  Merge the accounts. Return each merged account as the name followed by its emails **in sorted order**. The accounts themselves can be returned in any order.
+
+constraints:
+  - "1 <= accounts.length <= 1000"
+  - "2 <= accounts[i].length <= 10"
+  - "1 <= accounts[i][j].length <= 30"
+  - "accounts[i][0] consists of English letters"
+  - "accounts[i][j] (for j > 0) is a valid email"
+
+examples:
+  - input: "accounts = [[\"John\",\"johnsmith@mail.com\",\"john_newyork@mail.com\"],[\"John\",\"johnsmith@mail.com\",\"john00@mail.com\"],[\"Mary\",\"mary@mail.com\"],[\"John\",\"johnnybravo@mail.com\"]]"
+    output: "[[\"John\",\"john00@mail.com\",\"john_newyork@mail.com\",\"johnsmith@mail.com\"],[\"Mary\",\"mary@mail.com\"],[\"John\",\"johnnybravo@mail.com\"]]"
+    explanation: "The first two accounts share \"johnsmith@mail.com\", so they merge. The other John shares no email, so he is a different person."
+
+languages:
+  python:
+    starter_code: |
+      class Solution:
+          def accountsMerge(self, accounts: List[List[str]]) -> List[List[str]]:
+              pass
+    reference_solution: |
+      class Solution:
+          def accountsMerge(self, accounts: List[List[str]]) -> List[List[str]]:
+              parent = list(range(len(accounts)))
+
+              def find(x):
+                  while parent[x] != x:
+                      parent[x] = parent[parent[x]]
+                      x = parent[x]
+                  return x
+
+              owner = {}
+              for i, account in enumerate(accounts):
+                  for email in account[1:]:
+                      if email in owner:
+                          parent[find(i)] = find(owner[email])
+                      else:
+                          owner[email] = i
+
+              emails_by_root = {}
+              for email, i in owner.items():
+                  emails_by_root.setdefault(find(i), []).append(email)
+
+              return [[accounts[root][0]] + sorted(emails) for root, emails in emails_by_root.items()]
+    function_signature:
+      name: accountsMerge
+      params:
+        - name: accounts
+          type: "List[List[str]]"
+      return_type: "List[List[str]]"
+
+test_cases:
+  - input: [[["John", "johnsmith@mail.com", "john_newyork@mail.com"], ["John", "johnsmith@mail.com", "john00@mail.com"], ["Mary", "mary@mail.com"], ["John", "johnnybravo@mail.com"]]]
+    expected: [["John", "john00@mail.com", "john_newyork@mail.com", "johnsmith@mail.com"], ["Mary", "mary@mail.com"], ["John", "johnnybravo@mail.com"]]
+  - input: [[["Gabe", "Gabe0@m.co", "Gabe3@m.co", "Gabe1@m.co"], ["Kevin", "Kevin3@m.co", "Kevin5@m.co", "Kevin0@m.co"], ["Ethan", "Ethan5@m.co", "Ethan4@m.co", "Ethan0@m.co"], ["Hanzo", "Hanzo3@m.co", "Hanzo1@m.co", "Hanzo0@m.co"], ["Fern", "Fern5@m.co", "Fern1@m.co", "Fern0@m.co"]]]
+    expected: [["Gabe", "Gabe0@m.co", "Gabe1@m.co", "Gabe3@m.co"], ["Kevin", "Kevin0@m.co", "Kevin3@m.co", "Kevin5@m.co"], ["Ethan", "Ethan0@m.co", "Ethan4@m.co", "Ethan5@m.co"], ["Hanzo", "Hanzo0@m.co", "Hanzo1@m.co", "Hanzo3@m.co"], ["Fern", "Fern0@m.co", "Fern1@m.co", "Fern5@m.co"]]
+  - input: [[["Alex", "a@x.com"]]]
+    expected: [["Alex", "a@x.com"]]
+  - input: [[["Alex", "a@x.com"], ["Alex", "a@x.com"]]]
+    expected: [["Alex", "a@x.com"]]
+  - input: [[["Alex", "b@x.com", "a@x.com"], ["Alex", "c@x.com", "b@x.com"], ["Alex", "d@x.com", "c@x.com"]]]
+    expected: [["Alex", "a@x.com", "b@x.com", "c@x.com", "d@x.com"]]
+  - input: [[["Sam", "s1@x.com"], ["Sam", "s2@x.com"], ["Sam", "s1@x.com", "s2@x.com"]]]
+    expected: [["Sam", "s1@x.com", "s2@x.com"]]
+  - input: [[["Dee", "dee0_1@mail.com"], ["Dee", "dee0_0@mail.com", "dee0_1@mail.com", "dee0_2@mail.com"], ["Dee", "dee0_2@mail.com", "dee0_0@mail.com", "dee0_1@mail.com"]]]
+    expected: [["Dee", "dee0_0@mail.com", "dee0_1@mail.com", "dee0_2@mail.com"]]
+  - input: [[["Ana", "ana1_3@mail.com", "ana1_2@mail.com", "ana1_1@mail.com", "ana1_0@mail.com"], ["Ana", "ana4_0@mail.com"], ["Dee", "dee3_1@mail.com", "dee3_2@mail.com", "dee3_0@mail.com"], ["Ana", "ana4_0@mail.com"], ["Eli", "eli0_0@mail.com"], ["Ana", "ana4_0@mail.com"], ["Dee", "dee3_2@mail.com"], ["Ana", "ana4_0@mail.com"], ["Dee", "dee3_0@mail.com", "dee3_2@mail.com"], ["Dee", "dee3_2@mail.com", "dee3_1@mail.com", "dee3_0@mail.com"], ["Dee", "dee2_1@mail.com"]]]
+    expected: [["Ana", "ana1_0@mail.com", "ana1_1@mail.com", "ana1_2@mail.com", "ana1_3@mail.com"], ["Ana", "ana4_0@mail.com"], ["Dee", "dee3_0@mail.com", "dee3_1@mail.com", "dee3_2@mail.com"], ["Eli", "eli0_0@mail.com"], ["Dee", "dee2_1@mail.com"]]
+  - input: [[["Ana", "ana1_3@mail.com"], ["Ana", "ana1_0@mail.com", "ana1_3@mail.com"], ["Ben", "ben0_0@mail.com"]]]
+    expected: [["Ana", "ana1_0@mail.com", "ana1_3@mail.com"], ["Ben", "ben0_0@mail.com"]]
+  - input: [[["Eli", "eli0_3@mail.com", "eli0_2@mail.com", "eli0_4@mail.com", "eli0_1@mail.com", "eli0_0@mail.com"], ["Eli", "eli0_3@mail.com"]]]
+    expected: [["Eli", "eli0_0@mail.com", "eli0_1@mail.com", "eli0_2@mail.com", "eli0_3@mail.com", "eli0_4@mail.com"]]
+  - input: [[["Ben", "ben1_1@mail.com", "ben1_0@mail.com"], ["Ben", "ben5_1@mail.com", "ben5_2@mail.com"], ["Cy", "cy6_1@mail.com"], ["Dee", "dee3_0@mail.com"], ["Ana", "ana2_1@mail.com", "ana2_4@mail.com"], ["Ana", "ana0_0@mail.com"], ["Ana", "ana2_4@mail.com", "ana2_5@mail.com", "ana2_2@mail.com", "ana2_3@mail.com", "ana2_0@mail.com"], ["Ana", "ana4_0@mail.com"], ["Ana", "ana2_5@mail.com"], ["Ana", "ana2_4@mail.com", "ana2_5@mail.com", "ana2_3@mail.com"], ["Dee", "dee3_0@mail.com"], ["Dee", "dee3_0@mail.com"]]]
+    expected: [["Ben", "ben1_0@mail.com", "ben1_1@mail.com"], ["Ben", "ben5_1@mail.com", "ben5_2@mail.com"], ["Cy", "cy6_1@mail.com"], ["Dee", "dee3_0@mail.com"], ["Ana", "ana2_0@mail.com", "ana2_1@mail.com", "ana2_2@mail.com", "ana2_3@mail.com", "ana2_4@mail.com", "ana2_5@mail.com"], ["Ana", "ana0_0@mail.com"], ["Ana", "ana4_0@mail.com"]]
+  - input: [[["Eli", "eli0_2@mail.com", "eli0_0@mail.com"], ["Eli", "eli5_3@mail.com", "eli5_2@mail.com", "eli5_1@mail.com", "eli5_0@mail.com"], ["Ben", "ben3_4@mail.com", "ben3_1@mail.com", "ben3_5@mail.com", "ben3_0@mail.com", "ben3_3@mail.com"], ["Ben", "ben3_3@mail.com", "ben3_0@mail.com", "ben3_4@mail.com", "ben3_5@mail.com"], ["Ana", "ana6_1@mail.com", "ana6_0@mail.com"], ["Eli", "eli0_2@mail.com", "eli0_0@mail.com", "eli0_1@mail.com", "eli0_3@mail.com"], ["Ben", "ben3_4@mail.com", "ben3_2@mail.com", "ben3_5@mail.com", "ben3_3@mail.com", "ben3_1@mail.com"], ["Ana", "ana6_0@mail.com"], ["Ben", "ben7_1@mail.com", "ben7_2@mail.com"], ["Ben", "ben7_2@mail.com"], ["Eli", "eli4_1@mail.com"], ["Ben", "ben7_0@mail.com"], ["Ana", "ana1_3@mail.com", "ana1_0@mail.com", "ana1_1@mail.com"], ["Ana", "ana1_3@mail.com", "ana1_2@mail.com", "ana1_0@mail.com", "ana1_1@mail.com"], ["Cy", "cy2_0@mail.com"], ["Eli", "eli0_1@mail.com", "eli0_2@mail.com", "eli0_3@mail.com"], ["Cy", "cy2_0@mail.com"], ["Eli", "eli4_1@mail.com", "eli4_0@mail.com"], ["Ana", "ana1_1@mail.com"]]]
+    expected: [["Eli", "eli0_0@mail.com", "eli0_1@mail.com", "eli0_2@mail.com", "eli0_3@mail.com"], ["Eli", "eli5_0@mail.com", "eli5_1@mail.com", "eli5_2@mail.com", "eli5_3@mail.com"], ["Ben", "ben3_0@mail.com", "ben3_1@mail.com", "ben3_2@mail.com", "ben3_3@mail.com", "ben3_4@mail.com", "ben3_5@mail.com"], ["Ana", "ana6_0@mail.com", "ana6_1@mail.com"], ["Ben", "ben7_1@mail.com", "ben7_2@mail.com"], ["Eli", "eli4_0@mail.com", "eli4_1@mail.com"], ["Ben", "ben7_0@mail.com"], ["Ana", "ana1_0@mail.com", "ana1_1@mail.com", "ana1_2@mail.com", "ana1_3@mail.com"], ["Cy", "cy2_0@mail.com"]]
+  - input: [[["Cy", "cy4_0@mail.com", "cy4_3@mail.com", "cy4_1@mail.com", "cy4_2@mail.com"], ["Eli", "eli1_2@mail.com", "eli1_0@mail.com", "eli1_3@mail.com", "eli1_1@mail.com"], ["Cy", "cy2_1@mail.com", "cy2_4@mail.com", "cy2_5@mail.com", "cy2_2@mail.com", "cy2_3@mail.com", "cy2_0@mail.com"], ["Cy", "cy2_1@mail.com", "cy2_2@mail.com", "cy2_0@mail.com", "cy2_3@mail.com", "cy2_5@mail.com", "cy2_4@mail.com"], ["Eli", "eli3_2@mail.com"], ["Dee", "dee5_1@mail.com", "dee5_3@mail.com", "dee5_2@mail.com"], ["Cy", "cy2_4@mail.com"], ["Eli", "eli1_3@mail.com", "eli1_0@mail.com", "eli1_2@mail.com"], ["Eli", "eli0_0@mail.com"], ["Cy", "cy4_2@mail.com", "cy4_4@mail.com", "cy4_3@mail.com"], ["Eli", "eli1_1@mail.com", "eli1_2@mail.com", "eli1_0@mail.com", "eli1_3@mail.com"], ["Eli", "eli1_3@mail.com", "eli1_2@mail.com", "eli1_0@mail.com", "eli1_1@mail.com"], ["Eli", "eli0_0@mail.com"], ["Cy", "cy4_2@mail.com", "cy4_0@mail.com"], ["Cy", "cy4_0@mail.com", "cy4_2@mail.com", "cy4_4@mail.com"]]]
+    expected: [["Cy", "cy4_0@mail.com", "cy4_1@mail.com", "cy4_2@mail.com", "cy4_3@mail.com", "cy4_4@mail.com"], ["Eli", "eli1_0@mail.com", "eli1_1@mail.com", "eli1_2@mail.com", "eli1_3@mail.com"], ["Cy", "cy2_0@mail.com", "cy2_1@mail.com", "cy2_2@mail.com", "cy2_3@mail.com", "cy2_4@mail.com", "cy2_5@mail.com"], ["Eli", "eli3_2@mail.com"], ["Dee", "dee5_1@mail.com", "dee5_2@mail.com", "dee5_3@mail.com"], ["Eli", "eli0_0@mail.com"]]
+  - input: [[["Ana", "ana1_2@mail.com", "ana1_4@mail.com", "ana1_1@mail.com", "ana1_3@mail.com", "ana1_0@mail.com"], ["Ana", "ana1_0@mail.com", "ana1_1@mail.com", "ana1_5@mail.com", "ana1_4@mail.com", "ana1_3@mail.com"], ["Ana", "ana1_1@mail.com", "ana1_2@mail.com", "ana1_0@mail.com", "ana1_4@mail.com", "ana1_3@mail.com"], ["Ana", "ana1_2@mail.com"], ["Dee", "dee0_0@mail.com", "dee0_1@mail.com", "dee0_2@mail.com"], ["Dee", "dee0_2@mail.com"]]]
+    expected: [["Ana", "ana1_0@mail.com", "ana1_1@mail.com", "ana1_2@mail.com", "ana1_3@mail.com", "ana1_4@mail.com", "ana1_5@mail.com"], ["Dee", "dee0_0@mail.com", "dee0_1@mail.com", "dee0_2@mail.com"]]
+  - input: [[["Ben", "ben3_1@mail.com", "ben3_2@mail.com", "ben3_0@mail.com", "ben3_3@mail.com"], ["Cy", "cy5_0@mail.com"], ["Ana", "ana0_2@mail.com", "ana0_3@mail.com"], ["Dee", "dee4_1@mail.com", "dee4_0@mail.com", "dee4_4@mail.com", "dee4_3@mail.com"], ["Ben", "ben3_0@mail.com"], ["Ben", "ben3_0@mail.com", "ben3_3@mail.com", "ben3_1@mail.com"], ["Cy", "cy5_0@mail.com"], ["Ben", "ben1_4@mail.com", "ben1_5@mail.com", "ben1_1@mail.com", "ben1_0@mail.com", "ben1_2@mail.com"], ["Ben", "ben1_5@mail.com", "ben1_1@mail.com", "ben1_3@mail.com", "ben1_2@mail.com"], ["Ben", "ben2_1@mail.com", "ben2_0@mail.com"], ["Ben", "ben1_1@mail.com", "ben1_4@mail.com", "ben1_0@mail.com", "ben1_2@mail.com"], ["Cy", "cy5_0@mail.com"], ["Ben", "ben3_2@mail.com", "ben3_0@mail.com"], ["Dee", "dee4_2@mail.com", "dee4_4@mail.com", "dee4_5@mail.com"], ["Ben", "ben2_1@mail.com", "ben2_0@mail.com"]]]
+    expected: [["Ben", "ben3_0@mail.com", "ben3_1@mail.com", "ben3_2@mail.com", "ben3_3@mail.com"], ["Cy", "cy5_0@mail.com"], ["Ana", "ana0_2@mail.com", "ana0_3@mail.com"], ["Dee", "dee4_0@mail.com", "dee4_1@mail.com", "dee4_2@mail.com", "dee4_3@mail.com", "dee4_4@mail.com", "dee4_5@mail.com"], ["Ben", "ben1_0@mail.com", "ben1_1@mail.com", "ben1_2@mail.com", "ben1_3@mail.com", "ben1_4@mail.com", "ben1_5@mail.com"], ["Ben", "ben2_0@mail.com", "ben2_1@mail.com"]]
+  - input: [[["Eli", "eli0_1@mail.com", "eli0_0@mail.com"], ["Ana", "ana4_2@mail.com", "ana4_1@mail.com"], ["Cy", "cy1_0@mail.com", "cy1_1@mail.com"], ["Cy", "cy2_1@mail.com", "cy2_0@mail.com"], ["Ana", "ana4_0@mail.com", "ana4_2@mail.com"], ["Dee", "dee5_1@mail.com"], ["Dee", "dee3_0@mail.com", "dee3_2@mail.com", "dee3_1@mail.com"], ["Dee", "dee5_1@mail.com", "dee5_0@mail.com", "dee5_3@mail.com", "dee5_2@mail.com"], ["Ana", "ana4_3@mail.com"], ["Dee", "dee3_1@mail.com"], ["Eli", "eli0_1@mail.com", "eli0_0@mail.com", "eli0_2@mail.com"], ["Dee", "dee3_0@mail.com", "dee3_1@mail.com"], ["Ana", "ana4_0@mail.com", "ana4_3@mail.com", "ana4_2@mail.com"], ["Cy", "cy1_3@mail.com", "cy1_4@mail.com", "cy1_0@mail.com", "cy1_2@mail.com", "cy1_1@mail.com"], ["Cy", "cy2_0@mail.com"]]]
+    expected: [["Eli", "eli0_0@mail.com", "eli0_1@mail.com", "eli0_2@mail.com"], ["Ana", "ana4_0@mail.com", "ana4_1@mail.com", "ana4_2@mail.com", "ana4_3@mail.com"], ["Cy", "cy1_0@mail.com", "cy1_1@mail.com", "cy1_2@mail.com", "cy1_3@mail.com", "cy1_4@mail.com"], ["Cy", "cy2_0@mail.com", "cy2_1@mail.com"], ["Dee", "dee5_0@mail.com", "dee5_1@mail.com", "dee5_2@mail.com", "dee5_3@mail.com"], ["Dee", "dee3_0@mail.com", "dee3_1@mail.com", "dee3_2@mail.com"]]
+  - input: [[["Ben", "ben0_0@mail.com"], ["Eli", "eli1_4@mail.com", "eli1_1@mail.com"], ["Eli", "eli1_2@mail.com", "eli1_4@mail.com", "eli1_1@mail.com", "eli1_0@mail.com", "eli1_3@mail.com"], ["Eli", "eli1_3@mail.com", "eli1_4@mail.com", "eli1_2@mail.com"]]]
+    expected: [["Ben", "ben0_0@mail.com"], ["Eli", "eli1_0@mail.com", "eli1_1@mail.com", "eli1_2@mail.com", "eli1_3@mail.com", "eli1_4@mail.com"]]
+  - input: [[["Eli", "eli0_2@mail.com"]]]
+    expected: [["Eli", "eli0_2@mail.com"]]
+  - input: [[["Ben", "ben1_2@mail.com"], ["Dee", "dee7_0@mail.com", "dee7_1@mail.com"], ["Dee", "dee5_2@mail.com", "dee5_0@mail.com"], ["Eli", "eli0_3@mail.com", "eli0_2@mail.com", "eli0_1@mail.com", "eli0_0@mail.com"], ["Eli", "eli0_1@mail.com", "eli0_2@mail.com", "eli0_0@mail.com", "eli0_3@mail.com"], ["Dee", "dee3_3@mail.com", "dee3_2@mail.com"], ["Dee", "dee3_4@mail.com", "dee3_2@mail.com", "dee3_5@mail.com"], ["Cy", "cy4_0@mail.com"], ["Dee", "dee2_1@mail.com", "dee2_2@mail.com", "dee2_3@mail.com", "dee2_0@mail.com", "dee2_4@mail.com"], ["Dee", "dee3_3@mail.com", "dee3_0@mail.com", "dee3_2@mail.com", "dee3_5@mail.com", "dee3_1@mail.com", "dee3_4@mail.com"], ["Dee", "dee7_0@mail.com"], ["Ana", "ana6_1@mail.com"], ["Dee", "dee3_4@mail.com"], ["Ben", "ben1_0@mail.com", "ben1_1@mail.com"], ["Dee", "dee7_0@mail.com", "dee7_1@mail.com", "dee7_2@mail.com"], ["Dee", "dee7_1@mail.com"], ["Dee", "dee2_3@mail.com", "dee2_2@mail.com", "dee2_5@mail.com", "dee2_4@mail.com", "dee2_0@mail.com", "dee2_1@mail.com"], ["Ben", "ben1_0@mail.com"], ["Cy", "cy4_0@mail.com"]]]
+    expected: [["Ben", "ben1_2@mail.com"], ["Dee", "dee7_0@mail.com", "dee7_1@mail.com", "dee7_2@mail.com"], ["Dee", "dee5_0@mail.com", "dee5_2@mail.com"], ["Eli", "eli0_0@mail.com", "eli0_1@mail.com", "eli0_2@mail.com", "eli0_3@mail.com"], ["Dee", "dee3_0@mail.com", "dee3_1@mail.com", "dee3_2@mail.com", "dee3_3@mail.com", "dee3_4@mail.com", "dee3_5@mail.com"], ["Cy", "cy4_0@mail.com"], ["Dee", "dee2_0@mail.com", "dee2_1@mail.com", "dee2_2@mail.com", "dee2_3@mail.com", "dee2_4@mail.com", "dee2_5@mail.com"], ["Ana", "ana6_1@mail.com"], ["Ben", "ben1_0@mail.com", "ben1_1@mail.com"]]
+  - input: [[["Cy", "cy4_0@mail.com"], ["Dee", "dee3_0@mail.com"], ["Ben", "ben5_0@mail.com", "ben5_1@mail.com"], ["Cy", "cy4_0@mail.com"], ["Ben", "ben5_1@mail.com"], ["Dee", "dee3_1@mail.com"], ["Ana", "ana0_1@mail.com"], ["Ben", "ben2_2@mail.com"], ["Cy", "cy1_0@mail.com", "cy1_2@mail.com", "cy1_1@mail.com"], ["Cy", "cy1_0@mail.com", "cy1_2@mail.com", "cy1_1@mail.com"], ["Cy", "cy1_0@mail.com", "cy1_2@mail.com", "cy1_1@mail.com"], ["Dee", "dee3_1@mail.com", "dee3_0@mail.com"], ["Ana", "ana0_1@mail.com"], ["Ben", "ben2_1@mail.com"], ["Ben", "ben5_0@mail.com", "ben5_1@mail.com"], ["Cy", "cy4_0@mail.com"], ["Cy", "cy1_0@mail.com"], ["Ben", "ben5_0@mail.com", "ben5_1@mail.com"]]]
+    expected: [["Cy", "cy4_0@mail.com"], ["Dee", "dee3_0@mail.com", "dee3_1@mail.com"], ["Ben", "ben5_0@mail.com", "ben5_1@mail.com"], ["Ana", "ana0_1@mail.com"], ["Ben", "ben2_2@mail.com"], ["Cy", "cy1_0@mail.com", "cy1_1@mail.com", "cy1_2@mail.com"], ["Ben", "ben2_1@mail.com"]]

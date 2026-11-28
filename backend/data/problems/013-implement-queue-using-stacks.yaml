@@ -1,0 +1,145 @@
+title: "Implement Queue using Stacks"
+sequence_number: 13
+leetcode_no: 232
+difficulty: easy
+pattern:
+  - stack
+  - queue
+  - design
+
+description: |
+  Implement a first-in-first-out (FIFO) queue using only two stacks. The queue supports:
+
+  - `push(x)` – add `x` to the back of the queue
+  - `pop()` – remove and return the element at the front
+  - `peek()` – return the element at the front without removing it
+  - `empty()` – return `true` if the queue is empty, `false` otherwise
+
+  You may only use standard stack operations: push to top, peek/pop from top, size, and is-empty. A Python list used only with `append`, `pop()` and `[-1]` counts as a stack.
+
+  **How this problem is judged:** implement a `MyQueue` class, then write `executeMyQueueOperations`, which receives a list of operations such as `["push", 1]` or `["pop"]`, runs them in order, and returns a list with each operation's result (`None` for `push`).
+
+  **Follow-up:** can you make every operation amortized `O(1)`?
+
+constraints:
+  - "1 <= x <= 9"
+  - "At most 100 calls are made to push, pop, peek, and empty"
+  - "All calls to pop and peek are valid (the queue is not empty)"
+
+examples:
+  - input: "operations = [[\"push\",1],[\"push\",2],[\"peek\"],[\"pop\"],[\"empty\"]]"
+    output: "[null,null,1,1,false]"
+    explanation: "After pushing 1 and 2 the front is 1. pop() removes 1, leaving [2], so empty() is false."
+
+languages:
+  python:
+    starter_code: |
+      class Solution:
+          def executeMyQueueOperations(self, operations: List[List]) -> List:
+              class MyQueue:
+                  def __init__(self):
+                      pass
+
+                  def push(self, x: int) -> None:
+                      pass
+
+                  def pop(self) -> int:
+                      pass
+
+                  def peek(self) -> int:
+                      pass
+
+                  def empty(self) -> bool:
+                      pass
+
+              queue = MyQueue()
+              results = []
+              for op in operations:
+                  if op[0] == "push":
+                      queue.push(op[1])
+                      results.append(None)
+                  elif op[0] == "pop":
+                      results.append(queue.pop())
+                  elif op[0] == "peek":
+                      results.append(queue.peek())
+                  elif op[0] == "empty":
+                      results.append(queue.empty())
+              return results
+    reference_solution: |
+      class Solution:
+          def executeMyQueueOperations(self, operations: List[List]) -> List:
+              class MyQueue:
+                  def __init__(self):
+                      self.inbox = []
+                      self.outbox = []
+
+                  def push(self, x: int) -> None:
+                      self.inbox.append(x)
+
+                  def _shift(self) -> None:
+                      if not self.outbox:
+                          while self.inbox:
+                              self.outbox.append(self.inbox.pop())
+
+                  def pop(self) -> int:
+                      self._shift()
+                      return self.outbox.pop()
+
+                  def peek(self) -> int:
+                      self._shift()
+                      return self.outbox[-1]
+
+                  def empty(self) -> bool:
+                      return not self.inbox and not self.outbox
+
+              queue = MyQueue()
+              results = []
+              for op in operations:
+                  if op[0] == "push":
+                      queue.push(op[1])
+                      results.append(None)
+                  elif op[0] == "pop":
+                      results.append(queue.pop())
+                  elif op[0] == "peek":
+                      results.append(queue.peek())
+                  elif op[0] == "empty":
+                      results.append(queue.empty())
+              return results
+    function_signature:
+      name: executeMyQueueOperations
+      params:
+        - name: operations
+          type: "List[List]"
+      return_type: "List"
+
+test_cases:
+  - input: [[["push", 1], ["push", 2], ["peek"], ["pop"], ["empty"]]]
+    expected: [null, null, 1, 1, false]
+  - input: [[["empty"]]]
+    expected: [true]
+  - input: [[["push", 5], ["pop"], ["empty"]]]
+    expected: [null, 5, true]
+  - input: [[["push", 1], ["push", 2], ["push", 3], ["pop"], ["push", 4], ["pop"], ["pop"], ["peek"], ["pop"], ["empty"]]]
+    expected: [null, null, null, 1, null, 2, 3, 4, 4, true]
+  - input: [[["push", 9], ["peek"], ["peek"], ["empty"], ["pop"], ["empty"]]]
+    expected: [null, 9, 9, false, 9, true]
+  - input: [[["push", 6], ["empty"], ["push", 3], ["peek"], ["pop"], ["empty"], ["push", 6], ["push", 8]]]
+    expected: [null, false, null, 6, 6, false, null, null]
+  - input: [[["push", 2], ["push", 2], ["push", 5], ["push", 6], ["pop"], ["push", 5], ["push", 9], ["pop"], ["push", 1], ["pop"], ["push", 2], ["push", 4]]]
+    expected: [null, null, null, null, 2, null, null, 2, null, 5, null, null]
+  - input: [[["push", 6], ["peek"], ["pop"], ["push", 6], ["pop"], ["push", 2], ["push", 3], ["peek"], ["peek"], ["pop"], ["pop"], ["push", 1], ["pop"], ["push", 2], ["pop"], ["push", 9], ["push", 9], ["peek"], ["push", 9], ["pop"]]]
+    expected: [null, 6, 6, null, 6, null, null, 2, 2, 2, 3, null, 1, null, 2, null, null, 9, null, 9]
+  - input: [[["push", 7], ["push", 1], ["push", 3], ["push", 2], ["push", 6], ["pop"], ["push", 7], ["push", 3], ["push", 8], ["peek"], ["pop"], ["peek"], ["pop"], ["push", 1], ["peek"], ["pop"], ["empty"], ["pop"], ["empty"], ["peek"], ["push", 8], ["push", 8], ["peek"], ["peek"], ["push", 8], ["push", 1], ["peek"], ["push", 2], ["push", 3], ["pop"]]]
+    expected: [null, null, null, null, null, 7, null, null, null, 1, 1, 3, 3, null, 2, 2, false, 6, false, 7, null, null, 7, 7, null, null, 7, null, null, 7]
+  - input: [[["push", 8], ["push", 6], ["push", 1], ["push", 3], ["peek"], ["push", 2], ["empty"], ["pop"], ["push", 8], ["push", 6], ["pop"], ["push", 1], ["pop"], ["push", 6], ["peek"], ["pop"], ["push", 2], ["push", 9], ["push", 3], ["push", 9], ["pop"], ["push", 1], ["push", 8], ["pop"], ["peek"], ["pop"], ["push", 1], ["push", 8], ["peek"], ["peek"], ["peek"], ["peek"], ["push", 4], ["peek"], ["peek"], ["empty"], ["pop"], ["pop"], ["push", 2], ["pop"]]]
+    expected: [null, null, null, null, 8, null, false, 8, null, null, 6, null, 1, null, 3, 3, null, null, null, null, 2, null, null, 8, 6, 6, null, null, 1, 1, 1, 1, null, 1, 1, false, 1, 6, null, 2]
+  - input: [[["push", 3], ["push", 2], ["push", 9], ["pop"], ["pop"], ["empty"], ["push", 3], ["peek"], ["pop"], ["peek"], ["peek"], ["push", 1], ["push", 4], ["push", 6], ["push", 6], ["push", 1], ["pop"], ["empty"], ["push", 3], ["push", 5], ["empty"], ["push", 4], ["pop"], ["peek"], ["push", 1], ["pop"], ["push", 5], ["push", 2], ["push", 4], ["push", 2], ["pop"], ["pop"], ["push", 8], ["push", 6], ["push", 7], ["pop"], ["push", 9], ["empty"], ["peek"], ["peek"], ["peek"], ["push", 3], ["pop"], ["push", 9], ["push", 7], ["empty"], ["push", 6], ["peek"], ["push", 6], ["push", 7], ["push", 4], ["empty"], ["push", 8], ["empty"], ["peek"], ["pop"], ["push", 1], ["push", 2], ["empty"], ["pop"]]]
+    expected: [null, null, null, 3, 2, false, null, 9, 9, 3, 3, null, null, null, null, null, 3, false, null, null, false, null, 1, 4, null, 4, null, null, null, null, 6, 6, null, null, null, 1, null, false, 3, 3, 3, null, 3, null, null, false, null, 5, null, null, null, false, null, false, 5, 5, null, null, false, 4]
+  - input: [[["push", 6], ["pop"], ["push", 6], ["push", 9], ["pop"], ["pop"], ["push", 1], ["push", 8], ["empty"], ["peek"], ["push", 7], ["empty"], ["empty"], ["push", 4], ["peek"], ["pop"], ["empty"], ["pop"], ["push", 6], ["push", 2], ["peek"], ["push", 9], ["pop"], ["peek"], ["pop"], ["empty"], ["push", 3], ["peek"], ["pop"], ["pop"], ["push", 1], ["pop"], ["peek"], ["push", 5], ["peek"], ["push", 5], ["empty"], ["peek"], ["push", 7], ["push", 8], ["pop"], ["pop"], ["pop"], ["peek"], ["empty"], ["peek"], ["push", 1], ["push", 6], ["push", 9], ["peek"], ["peek"], ["push", 5], ["push", 5], ["push", 4], ["empty"], ["peek"], ["push", 4], ["push", 7], ["pop"], ["push", 6], ["peek"], ["empty"], ["empty"], ["empty"], ["peek"], ["empty"], ["peek"], ["push", 7], ["peek"], ["pop"], ["push", 9], ["pop"], ["peek"], ["peek"], ["push", 2], ["push", 9], ["pop"], ["empty"], ["pop"], ["push", 2]]]
+    expected: [null, 6, null, null, 6, 9, null, null, false, 1, null, false, false, null, 1, 1, false, 8, null, null, 7, null, 7, 4, 4, false, null, 6, 6, 2, null, 9, 3, null, 3, null, false, 3, null, null, 3, 1, 5, 5, false, 5, null, null, null, 5, 5, null, null, null, false, 5, null, null, 5, null, 7, false, false, false, 7, false, 7, null, 7, 7, null, 8, 1, 1, null, null, 1, false, 6, null]
+  - input: [[["push", 2], ["push", 4], ["push", 7], ["push", 1], ["pop"], ["push", 1], ["peek"], ["push", 7], ["push", 3], ["peek"], ["peek"], ["pop"], ["peek"], ["peek"], ["push", 2], ["peek"], ["pop"], ["peek"], ["peek"], ["push", 4], ["push", 4], ["push", 3], ["peek"], ["pop"], ["pop"], ["empty"], ["push", 5], ["push", 8], ["peek"], ["push", 9], ["peek"], ["peek"], ["push", 9], ["push", 6], ["push", 4], ["pop"], ["peek"], ["pop"], ["push", 6], ["empty"], ["push", 2], ["empty"], ["push", 7], ["peek"], ["push", 3], ["peek"], ["pop"], ["push", 3], ["push", 2], ["pop"], ["pop"], ["peek"], ["push", 4], ["pop"], ["push", 9], ["pop"], ["push", 3], ["peek"], ["empty"], ["push", 9], ["push", 6], ["push", 2], ["push", 9], ["push", 3], ["push", 1], ["push", 5], ["push", 2], ["peek"], ["push", 1], ["peek"], ["pop"], ["pop"], ["pop"], ["peek"], ["peek"], ["empty"], ["push", 6], ["pop"], ["push", 7], ["push", 8], ["push", 5], ["push", 8], ["peek"], ["push", 7], ["peek"], ["pop"], ["push", 2], ["peek"], ["push", 9], ["push", 3], ["peek"], ["pop"], ["push", 3], ["empty"], ["pop"], ["push", 7], ["peek"], ["push", 9], ["push", 4], ["pop"]]]
+    expected: [null, null, null, null, 2, null, 4, null, null, 4, 4, 4, 7, 7, null, 7, 7, 1, 1, null, null, null, 1, 1, 1, false, null, null, 7, null, 7, 7, null, null, null, 7, 3, 3, null, false, null, false, null, 2, null, 2, 2, null, null, 4, 4, 3, null, 3, null, 5, null, 8, false, null, null, null, null, null, null, null, null, 8, null, 8, 8, 9, 9, 6, 6, false, null, 6, null, null, null, null, 4, null, 4, 4, null, 6, null, null, 6, 6, null, false, 2, null, 7, null, null, 7]
+  - input: [[["push", 1], ["push", 9], ["push", 6], ["push", 1], ["pop"], ["push", 3], ["push", 9], ["push", 2], ["pop"], ["pop"], ["push", 2], ["peek"], ["pop"], ["pop"], ["peek"], ["push", 8], ["peek"], ["pop"], ["pop"], ["push", 2], ["push", 6], ["pop"], ["pop"], ["empty"], ["pop"], ["push", 4], ["peek"], ["push", 7], ["push", 2], ["push", 9], ["push", 5], ["push", 7], ["push", 8], ["peek"], ["push", 1], ["push", 1], ["pop"], ["pop"], ["empty"], ["pop"], ["push", 8], ["peek"], ["empty"], ["pop"], ["pop"], ["push", 7], ["pop"], ["empty"], ["peek"], ["peek"], ["pop"], ["empty"], ["peek"], ["push", 5], ["pop"], ["empty"], ["push", 1], ["pop"], ["peek"], ["push", 3], ["empty"], ["push", 4], ["peek"], ["push", 2], ["pop"], ["push", 6], ["push", 9], ["push", 7], ["push", 8], ["empty"], ["pop"], ["push", 8], ["pop"], ["pop"], ["peek"], ["pop"], ["peek"], ["pop"], ["peek"], ["push", 4], ["push", 3], ["pop"], ["empty"], ["pop"], ["pop"], ["push", 7], ["push", 7], ["pop"], ["pop"], ["push", 1], ["push", 5], ["pop"], ["push", 9], ["push", 4], ["push", 9], ["peek"], ["push", 6], ["push", 8], ["pop"], ["push", 4]]]
+    expected: [null, null, null, null, 1, null, null, null, 9, 6, null, 1, 1, 3, 9, null, 9, 9, 2, null, null, 2, 8, false, 2, null, 6, null, null, null, null, null, null, 6, null, null, 6, 4, false, 7, null, 2, false, 2, 9, null, 5, false, 7, 7, 7, false, 8, null, 8, false, null, 1, 1, null, false, null, 1, null, 1, null, null, null, null, false, 8, null, 7, 5, 1, 1, 3, 3, 4, null, null, 4, false, 2, 6, null, null, 9, 7, null, null, 8, null, null, null, 8, null, null, 8, null]
+  - input: [[["push", 3], ["push", 4], ["pop"], ["peek"], ["pop"], ["push", 5], ["peek"], ["push", 7], ["push", 5], ["peek"], ["peek"], ["push", 2], ["push", 9], ["pop"], ["peek"], ["empty"], ["pop"], ["push", 8], ["pop"], ["push", 1], ["pop"], ["push", 3], ["pop"], ["push", 4], ["push", 2], ["empty"], ["empty"], ["pop"], ["pop"], ["peek"], ["push", 8], ["pop"], ["push", 9], ["push", 8], ["peek"], ["push", 7], ["peek"], ["pop"], ["push", 4], ["push", 6], ["push", 8], ["push", 9], ["push", 8], ["pop"], ["empty"], ["pop"], ["pop"], ["push", 7], ["push", 7], ["push", 5], ["push", 2], ["pop"], ["pop"], ["pop"], ["push", 9], ["push", 5], ["peek"], ["push", 5], ["push", 3], ["pop"], ["push", 9], ["empty"], ["pop"], ["peek"], ["push", 3], ["pop"], ["push", 3], ["pop"], ["push", 6], ["empty"], ["push", 6], ["peek"], ["push", 6], ["peek"], ["peek"], ["push", 4], ["push", 2], ["push", 6], ["push", 4], ["empty"], ["peek"], ["push", 1], ["empty"], ["push", 5], ["push", 5], ["peek"], ["peek"], ["empty"], ["empty"], ["push", 7], ["push", 4], ["push", 3], ["pop"], ["pop"], ["peek"], ["peek"], ["push", 6], ["pop"], ["push", 5], ["pop"]]]
+    expected: [null, null, 3, 4, 4, null, 5, null, null, 5, 5, null, null, 5, 7, false, 7, null, 5, null, 2, null, 9, null, null, false, false, 8, 1, 3, null, 3, null, null, 4, null, 4, 4, null, null, null, null, null, 2, false, 8, 9, null, null, null, null, 8, 7, 4, null, null, 6, null, null, 6, null, false, 8, 9, null, 9, null, 8, null, false, null, 7, null, 7, 7, null, null, null, null, false, 7, null, false, null, null, 7, 7, false, false, null, null, null, 7, 7, 5, 5, null, 5, null, 2]

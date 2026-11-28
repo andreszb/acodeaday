@@ -1,0 +1,100 @@
+title: "First Bad Version"
+sequence_number: 14
+leetcode_no: 278
+difficulty: easy
+pattern:
+  - binary-search
+
+description: |
+  You are a product manager leading a team building a new product. The latest version failed the quality check. Each version is built on the previous one, so every version after a bad version is also bad.
+
+  There are `n` versions `[1, 2, ..., n]`. Find the **first** bad version, the one that caused all the later ones to be bad.
+
+  You are given an API `isBadVersion(version)` that returns whether `version` is bad. Find the first bad version while making as few calls to the API as possible.
+
+  **How this problem is judged:** the starter code defines `isBadVersion` for you inside the method. Call it; don't read `bad` directly. Some tests use `n = 2^31 - 1`, so a linear scan will time out.
+
+constraints:
+  - "1 <= bad <= n <= 2^31 - 1"
+
+examples:
+  - input: "n = 5, bad = 4"
+    output: "4"
+    explanation: "isBadVersion(3) is false, isBadVersion(5) is true, isBadVersion(4) is true, so 4 is the first bad version."
+  - input: "n = 1, bad = 1"
+    output: "1"
+
+languages:
+  python:
+    starter_code: |
+      class Solution:
+          def firstBadVersion(self, n: int, bad: int) -> int:
+              # The version-control API. Call this; don't use `bad` directly.
+              def isBadVersion(version: int) -> bool:
+                  return version >= bad
+
+              pass
+    reference_solution: |
+      class Solution:
+          def firstBadVersion(self, n: int, bad: int) -> int:
+              def isBadVersion(version: int) -> bool:
+                  return version >= bad
+
+              lo, hi = 1, n
+              while lo < hi:
+                  mid = lo + (hi - lo) // 2
+                  if isBadVersion(mid):
+                      hi = mid
+                  else:
+                      lo = mid + 1
+              return lo
+    function_signature:
+      name: firstBadVersion
+      params:
+        - name: n
+          type: "int"
+        - name: bad
+          type: "int"
+      return_type: "int"
+
+test_cases:
+  - input: [5, 4]
+    expected: 4
+  - input: [1, 1]
+    expected: 1
+  - input: [2, 1]
+    expected: 1
+  - input: [2, 2]
+    expected: 2
+  - input: [3, 2]
+    expected: 2
+  - input: [10, 1]
+    expected: 1
+  - input: [10, 10]
+    expected: 10
+  - input: [100, 37]
+    expected: 37
+  - input: [386326, 314523]
+    expected: 314523
+  - input: [872228, 708743]
+    expected: 708743
+  - input: [303801, 186714]
+    expected: 186714
+  - input: [471028, 398969]
+    expected: 398969
+  - input: [963549, 654945]
+    expected: 654945
+  - input: [45250, 21712]
+    expected: 21712
+  - input: [794377, 701593]
+    expected: 701593
+  - input: [986247, 797221]
+    expected: 797221
+  - input: [2147483647, 1]
+    expected: 1
+  - input: [2147483647, 2147483647]
+    expected: 2147483647
+  - input: [2147483647, 1702766719]
+    expected: 1702766719
+  - input: [2147483647, 1073741831]
+    expected: 1073741831

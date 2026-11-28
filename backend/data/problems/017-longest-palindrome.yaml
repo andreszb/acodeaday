@@ -1,0 +1,95 @@
+title: "Longest Palindrome"
+sequence_number: 17
+leetcode_no: 409
+difficulty: easy
+pattern:
+  - hash-map
+  - greedy
+  - string
+
+description: |
+  Given a string `s` of lowercase and uppercase English letters, return the length of the **longest palindrome** that can be built with those letters.
+
+  Letters are case sensitive: `"Aa"` is not a palindrome. You may rearrange the letters, and you don't have to use all of them.
+
+constraints:
+  - "1 <= s.length <= 2000"
+  - "s consists of lowercase and/or uppercase English letters only"
+
+examples:
+  - input: "s = \"abccccdd\""
+    output: "7"
+    explanation: "One longest palindrome is \"dccaccd\", of length 7."
+  - input: "s = \"a\""
+    output: "1"
+
+languages:
+  python:
+    starter_code: |
+      class Solution:
+          def longestPalindrome(self, s: str) -> int:
+              pass
+    reference_solution: |
+      class Solution:
+          def longestPalindrome(self, s: str) -> int:
+              seen = set()
+              pairs = 0
+              for ch in s:
+                  if ch in seen:
+                      seen.remove(ch)
+                      pairs += 1
+                  else:
+                      seen.add(ch)
+              return pairs * 2 + (1 if seen else 0)
+    function_signature:
+      name: longestPalindrome
+      params:
+        - name: s
+          type: "str"
+      return_type: "int"
+
+test_cases:
+  - input: ["abccccdd"]
+    expected: 7
+  - input: ["a"]
+    expected: 1
+  - input: ["Aa"]
+    expected: 1
+  - input: ["aA"]
+    expected: 1
+  - input: ["bb"]
+    expected: 2
+  - input: ["abc"]
+    expected: 1
+  - input: ["aaa"]
+    expected: 3
+  - input: ["ccc"]
+    expected: 3
+  - input: ["civilwartestingwhetherthatnaptionoranynartionsoconceivedandsodedicatedcanlongendureWeareqmetonagreatbattlefiemldoftzhatwar"]
+    expected: 109
+  - input: ["xFndLMSgUcwhjlXcVwxqPfmHAzfQSzeSaguaGdputBzeKYCbC"]
+    expected: 25
+  - input: ["aaAABbbbaaB"]
+    expected: 11
+  - input: ["bbabbbbbaabbaabbababbabababaabbbabaabbbbaabab"]
+    expected: 45
+  - input: ["BcbaBcBBbABcaABbccBcbAbcBcAcacaBcbAbAbAaBAaBa"]
+    expected: 43
+  - input: ["aababbaaaaabbaabbaababbbabbbaabaababbaabbababbaba"]
+    expected: 49
+  - input: ["ueBdfogeQASpnGPHfiHbUtDlqXUSvGdKEGDDZkKmkDElPDSCrBxBRxdtUgz"]
+    expected: 37
+  - input: ["aabaaabbaababbbabbaaabbbaabaabbaab"]
+    expected: 34
+  - input: ["bbbbabaaababbababbbbaabbababababbaabbbababa"]
+    expected: 43
+  - input: ["B"]
+    expected: 1
+  - input: ["abbBabcABAbBaAbcbcBaBBbcBABBcbABabcc"]
+    expected: 33
+  - input: ["mCQsdNjNXoZyWf"]
+    expected: 3
+  - input: ["AbcbAAcbBaaabbcaBBcAcBABabccabbabcAaBbacbAaccBabBbbBBcAbbAB"]
+    expected: 57
+  - input: ["sOIQbgFCzgfzSqPlSBWPVrncbDctQUNDWAxZERcFOHqVGsxLzGucVfyRboBqOmpIlhaEFJvEjrWcVIPWsvHGdPTWSjKzXCcNtZjkHQOSdVFyLKuJCxmkRWpROmHpKkRcSmCheWvtzfhgfJQOTmEIgvfAQItYQhxBHvEGBpHiyXXRUiEykGdgkZkCbuKlEFGIHWgUfVrhxVYaPVBySvdqazquieERZSIqHOTKseFOwrnSOIPrymMuQPkkVSdgVxzmSDVjBysokXjiqCrlUqHFnLcyHcHeUkIhFqJIQgljXFuXDMpaKqyftaZLiMyKrNYyujbxgkExccdBnzNYHOFXNjLCbdOGFzHLRrZYzyIIDUAGTuunYMIKTxiCSgwxVdjEeyEPgwHcAhKWMbexChRaiWUJDRbHCAPtoCplDGAKrbNjgjbklMMaIwQbZgQAzWpHTVnrmIMDRrKkQfdlBHyQJMEdJbBKzPKzQoSWLiezwGeFrOwHGwTncjnLcyeyyZaAyyJbeMNAMzVpLmHeykzBhusTvqBkaOjRcFdBKFnfjqqDWLevhQIxLzXrzBcnSejFxkuRBNvZChMQetjrhxnVRkyOBKQOJlsMFgmyvvcHrTmHRrGkJfWADYzunKIiOhtTwIxclPXwhAGYyQIMTTVVmHAIkaSSxVAvbNedIhUpUbkRtlFNXCFfFZpJJpXZhuZrIMFYCwVWWhvErrquTVEGHrHogsvmFXQSyUDaneuuFYoSNezsTinDuWpCbWfEWzPLIioejoBCMdXdRkMvBFUPlXxvTBpmZhBYdRjWfMxHSWNWYjVmbqkGoraKvvBsgJMvVTkURCZNfNrXekWfkTZoXLIXVBNdCVKPNhrqdVTdlNFXwamGjxpnnhkXHYGOPyOpGqTaUtebdshpSunvhVqzMbDIazbbOncgggfhNgQAtgWVptVEUcxPpcvVLiWjmLIZUjpwYyHLmdOXobDDVwKsEHuttmnRzvALufIbtkKExzQTLyjeDTYjFSXkCtRZwFfNgxxaOiLPODyJEIzLyguBeItegGvlcqxizNqhHDrxBwTsnsrjoRivGSVpSSkTZwpBEuILFWYoFouhxTjKbaPZZFJxOzRCGXcaWjZEkWDtFlIwDYIYKDPEdMMTHgemlcruIWCnXOcBSeGuezbnEyJYHXHzywrJzoSNNVkEyoHHneEfPjcQwyKWOaEnPgKjUQhXbOypxQsROnxYLDiphNvwyiEFyAxaqXYUnFwVvWYvCNCJakkhUSjFncyidjUvraqebiANhYzMckBiAoHPfBPkzHOYHZnYKPqkDrOmrGzcTMBSDnYGxCWqNAaivpJHqCQnmZeFvQWCsiwlNhibsLpSTryTtvvCEVChfVcPpckSzgApnHwAVmhvymeguHScXXnXtpXcgTpQqNIFhgwCOBEgieCUQXRvSVpwiGgUCanphFLMdAUczKHPiThMZTzkRkMJxCvcRxmjrkRXAsPfZafghIJAGDZAyeIViPtEHdCagyDvcFaOmBWNssGYaPBsjLpqkMnXlWtYwZDVlpeCXbquqJzuksgQGBSpYnRsacoDRPggHMBqxhZTeRiVLQckxZblhBCBfPlSVdVmmpfkDJhFkMZlkRoVqfiqQNtyZWlRdeFuJRZWVZPKsdLtEQYtXFwyoWkejQcwHJAcfFcrMeFKeXiRGYraWybpBBLirrZqbiNZVmbXPouVWmFZQMMqEJtwcuhnDtGRGvExkFimBXPMgdIKbmVnylpLeRKozXcrHzhNSDXgPWpqfjfJxbCmNSepCihDOFekCnJGBXtnYvqpPkFdBacVpjPISnyEMvIrJbnYWjmdbyzNptlWmowQIWGDYTsXymucaYDTAOIOUbPbpctHhankDyMUnznhqAVULaTcbdBOrioifkxPANTXJsnQHqwklyzEUCtqwGdEARoDvKxBQLoNKPMZGMGXipYvQgoKJBKzJmpHtqXlQbUkOFFBokjlUwuvhTmaJtyc"]
+    expected: 1979

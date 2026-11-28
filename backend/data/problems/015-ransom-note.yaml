@@ -1,0 +1,101 @@
+title: "Ransom Note"
+sequence_number: 15
+leetcode_no: 383
+difficulty: easy
+pattern:
+  - hash-map
+  - counting
+  - string
+
+description: |
+  Given two strings `ransomNote` and `magazine`, return `true` if `ransomNote` can be built from the letters in `magazine`, and `false` otherwise.
+
+  Each letter in `magazine` can be used only once.
+
+constraints:
+  - "1 <= ransomNote.length, magazine.length <= 10^5"
+  - "ransomNote and magazine consist of lowercase English letters"
+
+examples:
+  - input: "ransomNote = \"a\", magazine = \"b\""
+    output: "false"
+  - input: "ransomNote = \"aa\", magazine = \"ab\""
+    output: "false"
+    explanation: "magazine has only one 'a'."
+  - input: "ransomNote = \"aa\", magazine = \"aab\""
+    output: "true"
+
+languages:
+  python:
+    starter_code: |
+      class Solution:
+          def canConstruct(self, ransomNote: str, magazine: str) -> bool:
+              pass
+    reference_solution: |
+      class Solution:
+          def canConstruct(self, ransomNote: str, magazine: str) -> bool:
+              counts = [0] * 26
+              for ch in magazine:
+                  counts[ord(ch) - 97] += 1
+              for ch in ransomNote:
+                  i = ord(ch) - 97
+                  counts[i] -= 1
+                  if counts[i] < 0:
+                      return False
+              return True
+    function_signature:
+      name: canConstruct
+      params:
+        - name: ransomNote
+          type: "str"
+        - name: magazine
+          type: "str"
+      return_type: "bool"
+
+test_cases:
+  - input: ["a", "b"]
+    expected: false
+  - input: ["aa", "ab"]
+    expected: false
+  - input: ["aa", "aab"]
+    expected: true
+  - input: ["a", "a"]
+    expected: true
+  - input: ["abc", "cba"]
+    expected: true
+  - input: ["abc", "ab"]
+    expected: false
+  - input: ["zz", "z"]
+    expected: false
+  - input: ["hello", "ohell"]
+    expected: true
+  - input: ["hello", "helo"]
+    expected: false
+  - input: ["bdcadeaeaecdddaceaabbeeebdaab", "ddaebdbdaddbaaecedbeaeacecabaeadabe"]
+    expected: true
+  - input: ["adca", "caceaecdcacaadadeeaacdbbdd"]
+    expected: true
+  - input: ["dbeced", "ccccebabbeeec"]
+    expected: false
+  - input: ["bbabcdcd", "cdccacbbcbd"]
+    expected: true
+  - input: ["ebbaedbaa", "bdeccbcdcabcceeabbcdaaccbbcdd"]
+    expected: true
+  - input: ["dcc", "cdddcccdcc"]
+    expected: true
+  - input: ["ebbadcdb", "eaacddabeeeaba"]
+    expected: false
+  - input: ["eecdbbccbdbad", "bdddccbadd"]
+    expected: false
+  - input: ["dbadba", "adcccebacaddabbcdadccaceaabbedaeacbeb"]
+    expected: true
+  - input: ["aceeea", "eaeeca"]
+    expected: true
+  - input: ["a", "bbbccadadeeeae"]
+    expected: true
+  - input: ["ad", "ecacdcedbcdddddbebdddeeaadcbde"]
+    expected: true
+  - input: ["wtlciwekcbztbwhktcpkihfkagedqlcsiixnfpoeewtjekfajkihkddlphjdckuhtpzqoymbnwdslqcumveurtfbtaaggssfqjrjeputfvdgzikxldaokhwctatyhcucicrukkhpivmyxlrxxnadqoewqnqqkppfcoklgaptmzkbwzwbgkpehqbaphoqnvgmadkgkolonocmcrvnujveqbolnnbehkpfqumeatubncwobcmhucsvlirhygpvvztxswfhisldgsjdjchkidxorgcokqjjcyoymxzdnrsyxovxikxpmfgfrfuujfeziqpgpioueolkawpklicdqzcxfvhpsihrxxtqrwgnboajgzdtvkckprpjmaryipvapwefufsgfhvgxjrwfzqzfyueoqyymowhhsuxyeugmkliadsoheffvcqxlmapuinfjahpeabvxqqpoqebxuqptfbjbdfewkibykesgevvedioqunmwkyctueagebmzootyrotekcviswjixugirmeoeteefjqflzrehnejhxydljrtogoqjkhohajmikexepvehdjawbxjnaszflszyesblrgzqmgjirqnjhalmafrdxwmiumyydoqeeywgbmbomiwagkjkerjigtimoathbsmwacgaocaluxxkvxlojvwakxzetqxgxjfrpfnijgvmheijeirggixspsctoqxnbfgzdavptapfcheykdyovresscuokdufzvsfuxemtcdkgfmwgziknunepuamftrleukksvrxpqwkripsamvkddwcznhjduihvolrneoeutukdhadafyweelcesblymqsiaozdozfwozfoqryczscolujscrhikuwzicskmjdkqlfndikmthgefagmsiomwplfdstwxtxbaeovdccdvtnlbfeavljrqtythpfaziwjmpzaczsxnstscpacolgkwfuacbsbjbricyjjdhjwxxpweidocwsniweeditzbgzgeskcsfqmovyipurmsticowoodirswgdsihfxfuxkftxakllvbvhnvfljloawjhujkmwjlxvbpygqdwtdoewqsffprrucgxvoddymcuhtamryltbsgrhrmuxmaoihyjkoawepkhfpfcmzpeqiifcxjgmtamfepiusqlkzeicrjmdnjpwaefqlrpkpuadntqxoiatbwxmvhubjpfraslzuporyfokjwjncuhuttkbetpjquibumgtgtqtcwponcwmdvizwznisxlatbgdvkyddiolqrmttdaegytgbfuirecgdsjexhvtnwvtbrzjqyazhgzqxkqaahtvgmawvxfyarmdbdkuvkhawnclfezsxupnctierxsmhggwgvpxdndwfwbrobuzxggsqhhlrdgujihemfrszowebfxojckfevtbkqosvdosfpkztykiucsylcetqfhupqhxocxkiuzrgyxmyrnqntfpjzadvi", "wtlciwekcbztbwhktcpkihfkagedqlcsiixnfpoeewtjekfajkihkddlphjdckuhtpzqoymbnwdslqcumveurtfbtaaggssfqjrjeputfvdgzikxldaokhwctatyhcucicrukkhpivmyxlrxxnadqoewqnqqkppfcoklgaptmzkbwzwbgkpehqbaphoqnvgmadkgkolonocmcrvnujveqbolnnbehkpfqumeatubncwobcmhucsvlirhygpvvztxswfhisldgsjdjchkidxorgcokqjjcyoymxzdnrsyxovxikxpmfgfrfuujfeziqpgpioueolkawpklicdqzcxfvhpsihrxxtqrwgnboajgzdtvkckprpjmaryipvapwefufsgfhvgxjrwfzqzfyueoqyymowhhsuxyeugmkliadsoheffvcqxlmapuinfjahpeabvxqqpoqebxuqptfbjbdfewkibykesgevvedioqunmwkyctueagebmzootyrotekcviswjixugirmeoeteefjqflzrehnejhxydljrtogoqjkhohajmikexepvehdjawbxjnaszflszyesblrgzqmgjirqnjhalmafrdxwmiumyydoqeeywgbmbomiwagkjkerjigtimoathbsmwacgaocaluxxkvxlojvwakxzetqxgxjfrpfnijgvmheijeirggixspsctoqxnbfgzdavptapfcheykdyovresscuokdufzvsfuxemtcdkgfmwgziknunepuamftrleukksvrxpqwkripsamvkddwcznhjduihvolrneoeutukdhadafyweelcesblymqsiaozdozfwozfoqryczscolujscrhikuwzicskmjdkqlfndikmthgefagmsiomwplfdstwxtxbaeovdccdvtnlbfeavljrqtythpfaziwjmpzaczsxnstscpacolgkwfuacbsbjbricyjjdhjwxxpweidocwsniweeditzbgzgeskcsfqmovyipurmsticowoodirswgdsihfxfuxkftxakllvbvhnvfljloawjhujkmwjlxvbpygqdwtdoewqsffprrucgxvoddymcuhtamryltbsgrhrmuxmaoihyjkoawepkhfpfcmzpeqiifcxjgmtamfepiusqlkzeicrjmdnjpwaefqlrpkpuadntqxoiatbwxmvhubjpfraslzuporyfokjwjncuhuttkbetpjquibumgtgtqtcwponcwmdvizwznisxlatbgdvkyddiolqrmttdaegytgbfuirecgdsjexhvtnwvtbrzjqyazhgzqxkqaahtvgmawvxfyarmdbdkuvkhawnclfezsxupnctierxsmhggwgvpxdndwfwbrobuzxggsqhhlrdgujihemfrszowebfxojckfevtbkqosvdosfpkztykiucsylcetqfhupqhxocxkiuzrgyxmyrnqntfpjzadvikhffabhzfjcgyrasuzzinzzpepoypzcxguqhlktkabiqvsdrxigulhfodyhougljcssygvothzcojmsakksfyfetgwburwydgjhpbabvtqyzqwqdlrhuxqobaapartpkrsscpbwgzfkjrfamhbpyzfenjthocmievrvgdnhuwueafibaknpcevoxykrkuzihzgojdzkqnhjscurabyxncmhgsdrjxabzikkcchjigplczpbpglcjeyuiiolmblpmgwapzomefvvanllcihmmpovxdgnacnuxqhrdnbhyctivcmtlqfjsaakmwgnvmqotorsudiihunmprccccigppfldyqxcdwuocbtboguwbxvliaekqfpznmanuqtfzvtulsrfqlrzntkerqkazamikswwquifeqtkpevmxptggvzlnqctjjlmizkfbrlkyrzrbvldretohvnepmrxnambbofgzkpvpyhjgcdnpzrlpadvseiwrsyrnfbmzktixyeylcetahloasvancmjmcqvjcmhfnjqxzwctpxqtjjimjvytuzolmxcqynvkmhluhoqyffsfkefskvrgrmqtzrumntjssygmoiqfbtgidjgrhaqyficjheykuzvhiiqrhmsxyykfynxpnlvobzekhzinklrstiznvcdlxaxdtanqebvixrgvrssxhahvamispvzcwtgfcnyetgylocvlcahskwyalvxduoxenmowxrfnjrdfvkfijavkmtipmyzcibmsncujxfkxkcfhyyaultraznctximntjuevzqqlyhsqukhlrbjulssreehfgzwthemrrmipngvyoqhxfntwgnoimgdqipcunafsyvtzswoznmsuukpdcwppnxfpswgfglgvolqnfoifwytxfsdiovuaxzpxvxurwkmancrauhvaciwhpueplkrjidlyyggvyvsliufhgtwbxoxxuqgdwxburbiarhxwnqmwbckidzfafbttmoxzogweyoayczsuhibvofggvbuyxcvaimngolagqxksjytcplbmsfdrknhmvrypsycladyojeragatmgwczzvxtxmichzlcbtnlhjnrjifatiesafcbwbhejyqqdrdoxridzfkrvrkgoqydwehumfmnhujzybemrfqbekipzmsuxjldofytfreqicmrgtrfqhmbocvyymuwgptjenbcwxrkmtwdyvmanwxtpdneroggdzigwqxkkuhaaxcyewuzdfuzzysryywwbqrbpokhelypphufrlpyyisapssvkuboynkhkmnaalxkfkjywushuxkgittxuznwiwevfuzevkmkccplfqlvpygtrmdesflibvncnoniphiyaahmvlvgezkjcwwtugvjhksawowudjauwuqugipjmxapsfltbyoqaurmcgntgwblqgylgadffmvrsvjfpqfhnbxaquhrgdefjkoztqosnjyxkofplbgcio"]
+    expected: true
+  - input: ["wtlciwekcbztbwhktcpkihfkagedqlcsiixnfpoeewtjekfajkihkddlphjdckuhtpzqoymbnwdslqcumveurtfbtaaggssfqjrjeputfvdgzikxldaokhwctatyhcucicrukkhpivmyxlrxxnadqoewqnqqkppfcoklgaptmzkbwzwbgkpehqbaphoqnvgmadkgkolonocmcrvnujveqbolnnbehkpfqumeatubncwobcmhucsvlirhygpvvztxswfhisldgsjdjchkidxorgcokqjjcyoymxzdnrsyxovxikxpmfgfrfuujfeziqpgpioueolkawpklicdqzcxfvhpsihrxxtqrwgnboajgzdtvkckprpjmaryipvapwefufsgfhvgxjrwfzqzfyueoqyymowhhsuxyeugmkliadsoheffvcqxlmapuinfjahpeabvxqqpoqebxuqptfbjbdfewkibykesgevvedioqunmwkyctueagebmzootyrotekcviswjixugirmeoeteefjqflzrehnejhxydljrtogoqjkhohajmikexepvehdjawbxjnaszflszyesblrgzqmgjirqnjhalmafrdxwmiumyydoqeeywgbmbomiwagkjkerjigtimoathbsmwacgaocaluxxkvxlojvwakxzetqxgxjfrpfnijgvmheijeirggixspsctoqxnbfgzdavptapfcheykdyovresscuokdufzvsfuxemtcdkgfmwgziknunepuamftrleukksvrxpqwkripsamvkddwcznhjduihvolrneoeutukdhadafyweelcesblymqsiaozdozfwozfoqryczscolujscrhikuwzicskmjdkqlfndikmthgefagmsiomwplfdstwxtxbaeovdccdvtnlbfeavljrqtythpfaziwjmpzaczsxnstscpacolgkwfuacbsbjbricyjjdhjwxxpweidocwsniweeditzbgzgeskcsfqmovyipurmsticowoodirswgdsihfxfuxkftxakllvbvhnvfljloawjhujkmwjlxvbpygqdwtdoewqsffprrucgxvoddymcuhtamryltbsgrhrmuxmaoihyjkoawepkhfpfcmzpeqiifcxjgmtamfepiusqlkzeicrjmdnjpwaefqlrpkpuadntqxoiatbwxmvhubjpfraslzuporyfokjwjncuhuttkbetpjquibumgtgtqtcwponcwmdvizwznisxlatbgdvkyddiolqrmttdaegytgbfuirecgdsjexhvtnwvtbrzjqyazhgzqxkqaahtvgmawvxfyarmdbdkuvkhawnclfezsxupnctierxsmhggwgvpxdndwfwbrobuzxggsqhhlrdgujihemfrszowebfxojckfevtbkqosvdosfpkztykiucsylcetqfhupqhxocxkiuzrgyxmyrnqntfpjzadvizzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz", "wtlciwekcbztbwhktcpkihfkagedqlcsiixnfpoeewtjekfajkihkddlphjdckuhtpzqoymbnwdslqcumveurtfbtaaggssfqjrjeputfvdgzikxldaokhwctatyhcucicrukkhpivmyxlrxxnadqoewqnqqkppfcoklgaptmzkbwzwbgkpehqbaphoqnvgmadkgkolonocmcrvnujveqbolnnbehkpfqumeatubncwobcmhucsvlirhygpvvztxswfhisldgsjdjchkidxorgcokqjjcyoymxzdnrsyxovxikxpmfgfrfuujfeziqpgpioueolkawpklicdqzcxfvhpsihrxxtqrwgnboajgzdtvkckprpjmaryipvapwefufsgfhvgxjrwfzqzfyueoqyymowhhsuxyeugmkliadsoheffvcqxlmapuinfjahpeabvxqqpoqebxuqptfbjbdfewkibykesgevvedioqunmwkyctueagebmzootyrotekcviswjixugirmeoeteefjqflzrehnejhxydljrtogoqjkhohajmikexepvehdjawbxjnaszflszyesblrgzqmgjirqnjhalmafrdxwmiumyydoqeeywgbmbomiwagkjkerjigtimoathbsmwacgaocaluxxkvxlojvwakxzetqxgxjfrpfnijgvmheijeirggixspsctoqxnbfgzdavptapfcheykdyovresscuokdufzvsfuxemtcdkgfmwgziknunepuamftrleukksvrxpqwkripsamvkddwcznhjduihvolrneoeutukdhadafyweelcesblymqsiaozdozfwozfoqryczscolujscrhikuwzicskmjdkqlfndikmthgefagmsiomwplfdstwxtxbaeovdccdvtnlbfeavljrqtythpfaziwjmpzaczsxnstscpacolgkwfuacbsbjbricyjjdhjwxxpweidocwsniweeditzbgzgeskcsfqmovyipurmsticowoodirswgdsihfxfuxkftxakllvbvhnvfljloawjhujkmwjlxvbpygqdwtdoewqsffprrucgxvoddymcuhtamryltbsgrhrmuxmaoihyjkoawepkhfpfcmzpeqiifcxjgmtamfepiusqlkzeicrjmdnjpwaefqlrpkpuadntqxoiatbwxmvhubjpfraslzuporyfokjwjncuhuttkbetpjquibumgtgtqtcwponcwmdvizwznisxlatbgdvkyddiolqrmttdaegytgbfuirecgdsjexhvtnwvtbrzjqyazhgzqxkqaahtvgmawvxfyarmdbdkuvkhawnclfezsxupnctierxsmhggwgvpxdndwfwbrobuzxggsqhhlrdgujihemfrszowebfxojckfevtbkqosvdosfpkztykiucsylcetqfhupqhxocxkiuzrgyxmyrnqntfpjzadvi"]
+    expected: false
