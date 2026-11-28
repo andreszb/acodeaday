@@ -364,7 +364,7 @@ export function SubmissionResultPanel({
           {(!showRatingButtons || ratingResult) && (
             <button
               onClick={onClose}
-              className="flex-1 px-4 py-2 bg-cyan-600 hover:bg-cyan-700 text-white font-semibold rounded-lg transition-colors"
+              className="flex-1 px-4 py-2 bg-cyan-600 hover:bg-cyan-700 text-gray-950 font-semibold rounded-lg transition-colors"
             >
               Close
             </button>

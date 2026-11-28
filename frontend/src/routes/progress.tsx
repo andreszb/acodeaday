@@ -66,7 +66,7 @@ function ProgressOverview() {
 
         {/* Stats Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
-          <div className="bg-gradient-to-br from-cyan-500/20 to-blue-500/20 backdrop-blur-sm border border-cyan-500/50 rounded-xl p-6">
+          <div className="bg-gradient-to-br from-cyan-500/20 to-cyan-700/20 backdrop-blur-sm border border-cyan-500/50 rounded-xl p-6">
             <div className="text-cyan-400 text-4xl font-black mb-2">{total_problems}</div>
             <div className="text-gray-300 font-semibold">Total Problems</div>
           </div>
@@ -98,7 +98,7 @@ function ProgressOverview() {
           </div>
           <div className="w-full h-4 bg-gray-700 rounded-full overflow-hidden">
             <div
-              className="h-full bg-gradient-to-r from-cyan-500 to-blue-500 transition-all duration-500"
+              className="h-full bg-gradient-to-r from-cyan-400 to-cyan-600 transition-all duration-500"
               style={{ width: `${progressPercentage}%` }}
             />
           </div>

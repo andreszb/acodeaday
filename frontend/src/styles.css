@@ -4,6 +4,140 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Graphite + Amber palette. The components hardcode Tailwind palette classes,
+ * so the palette is swapped by redefining those scales here: greys become
+ * neutral graphite, cyan (the accent) becomes amber, amber/yellow (Medium
+ * difficulty, warnings) become a softer gold so they stay distinct from the
+ * accent, and green/red are toned down to match. The code editor keeps vs-dark. */
+@theme {
+  --color-gray-50: #f6f6f7;
+  --color-gray-100: #ededef;
+  --color-gray-200: #e0e0e3;
+  --color-gray-300: #cfcfd4;
+  --color-gray-400: #a0a0a8;
+  --color-gray-500: #76767e;
+  --color-gray-600: #55555b;
+  --color-gray-700: #35353a;
+  --color-gray-800: #232326;
+  --color-gray-900: #18181a;
+  --color-gray-950: #111113;
+  --color-zinc-50: #f6f6f7;
+  --color-zinc-100: #ededef;
+  --color-zinc-200: #e0e0e3;
+  --color-zinc-300: #cfcfd4;
+  --color-zinc-400: #a0a0a8;
+  --color-zinc-500: #76767e;
+  --color-zinc-600: #55555b;
+  --color-zinc-700: #35353a;
+  --color-zinc-800: #232326;
+  --color-zinc-900: #18181a;
+  --color-zinc-950: #111113;
+  --color-slate-50: #f6f6f7;
+  --color-slate-100: #ededef;
+  --color-slate-200: #e0e0e3;
+  --color-slate-300: #cfcfd4;
+  --color-slate-400: #a0a0a8;
+  --color-slate-500: #76767e;
+  --color-slate-600: #55555b;
+  --color-slate-700: #35353a;
+  --color-slate-800: #232326;
+  --color-slate-900: #18181a;
+  --color-slate-950: #111113;
+  --color-neutral-50: #f6f6f7;
+  --color-neutral-100: #ededef;
+  --color-neutral-200: #e0e0e3;
+  --color-neutral-300: #cfcfd4;
+  --color-neutral-400: #a0a0a8;
+  --color-neutral-500: #76767e;
+  --color-neutral-600: #55555b;
+  --color-neutral-700: #35353a;
+  --color-neutral-800: #232326;
+  --color-neutral-900: #18181a;
+  --color-neutral-950: #111113;
+  --color-cyan-50: #fdf6e8;
+  --color-cyan-100: #fbe9c4;
+  --color-cyan-200: #f8d998;
+  --color-cyan-300: #f6c96a;
+  --color-cyan-400: #f0a830;
+  --color-cyan-500: #e3961d;
+  --color-cyan-600: #c98213;
+  --color-cyan-700: #a2670f;
+  --color-cyan-800: #7a4e0d;
+  --color-cyan-900: #5a3a0c;
+  --color-cyan-950: #33210a;
+  --color-amber-50: #fbf6e6;
+  --color-amber-100: #f6ebc5;
+  --color-amber-200: #f0dc98;
+  --color-amber-300: #ecce74;
+  --color-amber-400: #e8c25a;
+  --color-amber-500: #d4ab3f;
+  --color-amber-600: #b08c2f;
+  --color-amber-700: #8a6d25;
+  --color-amber-800: #665120;
+  --color-amber-900: #4a3b1a;
+  --color-amber-950: #2a2210;
+  --color-yellow-50: #fbf6e6;
+  --color-yellow-100: #f6ebc5;
+  --color-yellow-200: #f0dc98;
+  --color-yellow-300: #ecce74;
+  --color-yellow-400: #e8c25a;
+  --color-yellow-500: #d4ab3f;
+  --color-yellow-600: #b08c2f;
+  --color-yellow-700: #8a6d25;
+  --color-yellow-800: #665120;
+  --color-yellow-900: #4a3b1a;
+  --color-yellow-950: #2a2210;
+  --color-green-50: #eef8f1;
+  --color-green-100: #d6efdd;
+  --color-green-200: #b2e1bf;
+  --color-green-300: #8fd3a3;
+  --color-green-400: #6cc58a;
+  --color-green-500: #52ad71;
+  --color-green-600: #3f8c59;
+  --color-green-700: #326e47;
+  --color-green-800: #285639;
+  --color-green-900: #1f422c;
+  --color-green-950: #12271a;
+  --color-emerald-50: #eef8f1;
+  --color-emerald-100: #d6efdd;
+  --color-emerald-200: #b2e1bf;
+  --color-emerald-300: #8fd3a3;
+  --color-emerald-400: #6cc58a;
+  --color-emerald-500: #52ad71;
+  --color-emerald-600: #3f8c59;
+  --color-emerald-700: #326e47;
+  --color-emerald-800: #285639;
+  --color-emerald-900: #1f422c;
+  --color-emerald-950: #12271a;
+  --color-red-50: #fdf0f0;
+  --color-red-100: #f9d9d9;
+  --color-red-200: #f4b8b8;
+  --color-red-300: #f09292;
+  --color-red-400: #ec6b6b;
+  --color-red-500: #dc5252;
+  --color-red-600: #b94141;
+  --color-red-700: #933535;
+  --color-red-800: #6f2a2a;
+  --color-red-900: #522121;
+  --color-red-950: #2e1313;
+  /* blue (Good rating) and purple/pink (mastered) as desaturated steel and lavender */
+  --color-blue-300: #a9c2dc;
+  --color-blue-400: #8eaed0;
+  --color-blue-500: #7096bd;
+  --color-blue-600: #587ca3;
+  --color-blue-700: #466482;
+  --color-purple-300: #cdbfe6;
+  --color-purple-400: #b8a6dc;
+  --color-purple-500: #9d88c9;
+  --color-purple-600: #8370ad;
+  --color-purple-700: #69598c;
+  --color-pink-300: #cdbfe6;
+  --color-pink-400: #b8a6dc;
+  --color-pink-500: #9d88c9;
+  --color-pink-600: #8370ad;
+  --color-pink-700: #69598c;
+}
+
 body {
   @apply m-0;
   font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Roboto", "Oxygen",

@@ -103,7 +103,7 @@ function MasteredProblems() {
             </p>
             <Link
               to="/"
-              className="inline-flex items-center gap-2 px-6 py-3 bg-cyan-500 hover:bg-cyan-600 text-white font-semibold rounded-lg transition-colors"
+              className="inline-flex items-center gap-2 px-6 py-3 bg-cyan-500 hover:bg-cyan-600 text-gray-950 font-semibold rounded-lg transition-colors"
             >
               Start Practicing
             </Link>

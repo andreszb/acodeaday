@@ -435,7 +435,7 @@ ${solutionCode}
                       onClick={() => setShowAIChat(!showAIChat)}
                       className={`flex items-center gap-2 px-3 py-2 text-sm font-semibold rounded-lg transition-colors ${
                         showAIChat
-                          ? 'bg-cyan-600 hover:bg-cyan-700 text-white'
+                          ? 'bg-cyan-600 hover:bg-cyan-700 text-gray-950'
                           : 'bg-gray-700 hover:bg-gray-600 text-gray-300'
                       }`}
                       title="Toggle AI Assistant"
@@ -471,7 +471,7 @@ ${solutionCode}
                     <button
                       onClick={handleSubmit}
                       disabled={isRunning}
-                      className="flex items-center gap-2 px-4 py-2 bg-cyan-600 hover:bg-cyan-700 text-white text-sm font-semibold rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="flex items-center gap-2 px-4 py-2 bg-cyan-600 hover:bg-cyan-700 text-gray-950 text-sm font-semibold rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       {isRunning ? (
                         <>
