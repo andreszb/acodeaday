@@ -49,6 +49,11 @@ function ProblemSolver() {
   const [chatInitialTitle, setChatInitialTitle] = useState<string | null>(null)
   const [chatDiagramData, setChatDiagramData] = useState<DiagramData | null>(null)
   const [chatDiagramLoading, setChatDiagramLoading] = useState(false)
+  // Revealed reference solutions survive tab switches; reset per problem
+  const [unlockedSolutions, setUnlockedSolutions] = useState<Set<string>>(new Set())
+  useEffect(() => {
+    setUnlockedSolutions(new Set())
+  }, [slug])
 
   // Get starter code from problem data
   const starterCode = problem?.languages?.[0]?.starter_code || ''
@@ -397,6 +402,9 @@ ${solutionCode}
               ) : leftPaneTab === 'solutions' ? (
                 <SolutionsPanel
                   languages={problem.languages || []}
+                  editorLanguage={language}
+                  unlockedLanguages={unlockedSolutions}
+                  onUnlock={(lang) => setUnlockedSolutions(prev => new Set(prev).add(lang))}
                   onLoadToEditor={handleLoadSolutionToEditor}
                   onAskAI={handleAskAIAboutSolution}
                 />
